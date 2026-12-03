@@ -1,0 +1,75 @@
+<!-- non-slop-example: a deliberate defect fixture for the field-guide falsifier. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Field guide — defect fixture</title>
+<style>
+  body { margin: 0; font-family: Georgia, serif; background: #ffffff; color: #111111; }
+  .container-a { max-width: 640px; }
+  .container-b { max-width: 900px; }
+  .container-c { max-width: 1140px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 16px; }
+  .card { background: #ffffff; border: 1px solid #e5e7eb; padding: 16px; }
+  .layer { position: relative; background: #f9fafb; border: 1px solid #e5e7eb; padding: 12px; }
+  .z1 { z-index: 1; } .z2 { z-index: 2; } .z3 { z-index: 3; } .z4 { z-index: 4; }
+  .z5 { z-index: 5; } .z6 { z-index: 6; } .z7 { z-index: 7; }
+  .t { padding: 3px; } .u { padding: 5px; } .v { padding: 7px; } .w { padding: 9px; }
+  .x { padding: 11px; } .y { padding: 13px; } .zz { padding: 15px; } .aa { padding: 17px; }
+  .ab { padding: 19px; } .ac { padding: 21px; } .ad { padding: 23px; } .ae { padding: 25px; }
+  .af { padding: 27px; } .ag { padding: 29px; } .ah { padding: 31px; } .ai { padding: 33px; }
+  .aj { padding: 35px; } .ak { padding: 37px; } .al { padding: 39px; } .am { padding: 41px; }
+  .an { padding: 43px; } .ao { padding: 45px; } .ap { padding: 47px; } .aq { padding: 49px; }
+  .ar { padding: 51px; }
+</style>
+</head>
+<body>
+<main>
+  <section class="container-a">
+    <h1>Defect fixture</h1>
+    <p>The water level along the canal rose steadily through the afternoon and the ward team kept the gates closed while the pumps ran.</p>
+    <div>
+      <span class="t">one</span><span class="u">two</span><span class="v">three</span><span class="w">four</span>
+      <span class="x">five</span><span class="y">six</span><span class="zz">seven</span><span class="aa">eight</span>
+      <span class="ab">nine</span><span class="ac">ten</span><span class="ad">eleven</span><span class="ae">twelve</span>
+      <span class="af">thirteen</span><span class="ag">fourteen</span><span class="ah">fifteen</span><span class="ai">sixteen</span>
+      <span class="aj">seventeen</span><span class="ak">eighteen</span><span class="al">nineteen</span><span class="am">twenty</span>
+      <span class="an">twenty one</span><span class="ao">twenty two</span><span class="ap">twenty three</span><span class="aq">twenty four</span>
+      <span class="ar">twenty five</span>
+    </div>
+  </section>
+
+  <section class="container-b">
+    <h2>Layers</h2>
+    <div class="layer z1">level one</div>
+    <div class="layer z2">level two</div>
+    <div class="layer z3">level three</div>
+    <div class="layer z4">level four</div>
+    <div class="layer z5">level five</div>
+    <div class="layer z6">level six</div>
+    <div class="layer z7">level seven</div>
+  </section>
+
+  <section class="container-c">
+    <h2>A row that strands one</h2>
+    <div class="grid">
+      <div class="card">First measurement</div>
+      <div class="card">Second measurement</div>
+      <div class="card">Third measurement</div>
+      <div class="card">Fourth measurement alone</div>
+    </div>
+  </section>
+
+  <section class="container-a">
+    <h2>The first of two identical sections</h2>
+    <p>The water level along the canal rose steadily through the afternoon and the ward team kept the gates closed while the pumps ran, and the evening report repeated the same reading with the same words in the same order as the earlier report.</p>
+  </section>
+
+  <section class="container-b">
+    <h2>The second of two identical sections</h2>
+    <p>The water level along the canal rose steadily through the afternoon and the ward team kept the gates closed while the pumps ran, and the evening report repeated the same reading with the same words in the same order as the earlier report.</p>
+  </section>
+</main>
+</body>
+</html>

@@ -35,6 +35,8 @@ Screens at 1440, 1024, 390 and a 320px reflow check; contrast on every visible t
 
 Open the screenshots. Squint. Then check these by eye:
 
+The catalogue behind this table is [references/visual-slop.md](references/visual-slop.md) — spatial hallucination (SP-01…SP-20) and design slop (ST/CP/TP/MO/AX), each with the gate that measures it, the pattern id to cite, the geometry contract, the stress battery, and the calibration section that says when **not** to flag. Read it before a full audit; cite its ids in the report.
+
 | Tell | What it looks like | Fix |
 |---|---|---|
 | Nothing wins | Every block the same weight; squinting shows no focal point | Pick the one thing; make it 1.5–2× the next level. A title at 20px on a 16px body has not taken the step |

@@ -1,0 +1,45 @@
+<!-- non-slop-example: a clean counterpart to the defect fixture. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field guide — clean fixture</title>
+<style>
+  body { margin: 0; font-family: Georgia, serif; background: #ffffff; color: #111111; }
+  .container { max-width: 900px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 16px; }
+  .card { background: #ffffff; border: 1px solid #e5e7eb; padding: 16px; }
+  .layer { position: relative; background: #f9fafb; border: 1px solid #e5e7eb; padding: 12px; z-index: 1; }
+</style>
+</head>
+<body>
+<main>
+  <section class="container">
+    <h1>Clean fixture</h1>
+    <p>The water level along the canal rose steadily through the afternoon and the ward team kept the gates closed while the pumps ran.</p>
+    <div>
+      <span class="card">one</span><span class="card">two</span><span class="card">three</span>
+      <span class="card">four</span><span class="card">five</span><span class="card">six</span>
+    </div>
+  </section>
+
+  <section class="container">
+    <h2>Measurements</h2>
+    <div class="grid">
+      <div class="card">First measurement</div>
+      <div class="card">Second measurement</div>
+      <div class="card">Third measurement</div>
+      <div class="card">Fourth measurement</div>
+      <div class="card">Fifth measurement</div>
+      <div class="card">Sixth measurement</div>
+    </div>
+  </section>
+
+  <section class="container">
+    <h2>A different section</h2>
+    <p>Two pumps were moved to the north gate before dusk, and the resident volunteers on the second row were told to keep to the raised walkway until the morning inspection finished.</p>
+  </section>
+</main>
+</body>
+</html>
