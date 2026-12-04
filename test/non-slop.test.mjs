@@ -188,6 +188,40 @@ test("a large --json report arrives whole: stdout to a pipe is flushed before th
   assert.ok(j.findings.length > 100, "the report lost findings: " + j.findings.length);
 });
 
+test("a second adoption without --refresh leaves the work queue alone", { timeout: 60000 }, async () => {
+  const d = tmp();
+  const env = { ...process.env, GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@t", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@t" };
+  const git = (...a) => spawnSync("git", a, { cwd: d, encoding: "utf8", env });
+  git("init", "-q");
+  fs.writeFileSync(path.join(d, "package.json"), JSON.stringify({ name: "x", version: "1.0.0", scripts: {} }, null, 2));
+  fs.copyFileSync(path.join(FX, "slop/index.html"), path.join(d, "landing.html"));
+  await adopt(d);
+  const first = JSON.parse(fs.readFileSync(path.join(d, "non-slop-baseline.json"), "utf8")).entries.length;
+
+  // A second adoption is not an instruction to reshape the owner's queue.
+  fs.copyFileSync(path.join(FX, "slop/index.html"), path.join(d, "fresh.html"));
+  await adopt(d);
+  const second = JSON.parse(fs.readFileSync(path.join(d, "non-slop-baseline.json"), "utf8")).entries.length;
+  assert.equal(second, first, "the queue changed without being asked to");
+  const gate = spawnSync("node", [path.join(d, ".non-slop/bin/non-slop.mjs"), "scan", ".", "--baseline", "non-slop-baseline.json", "--fail-on=P1"], { cwd: d, encoding: "utf8" });
+  assert.notEqual(gate.status, 0, "the gate did not fail on the new finding");
+});
+
+test("the vendor is excluded from the repository's own linter and type checker", { timeout: 60000 }, async () => {
+  const d = tmp();
+  execFileSync("git", ["init", "-q"], { cwd: d });
+  fs.writeFileSync(path.join(d, "package.json"), JSON.stringify({ name: "x", version: "1.0.0", scripts: {} }, null, 2));
+  fs.writeFileSync(path.join(d, ".oxlintrc.json"), JSON.stringify({ env: { browser: true }, rules: {} }, null, 2));
+  fs.writeFileSync(path.join(d, "eslint.config.mjs"), "import { defineConfig, globalIgnores } from 'eslint/config';\nexport default defineConfig([\n  globalIgnores(['dist']),\n  { rules: {} },\n]);\n");
+  fs.writeFileSync(path.join(d, "tsconfig.json"), JSON.stringify({ compilerOptions: {}, include: ["src"] }, null, 2));
+  await adopt(d);
+  const ox = JSON.parse(fs.readFileSync(path.join(d, ".oxlintrc.json"), "utf8"));
+  assert.ok((ox.ignorePatterns || []).includes(".non-slop/"), "oxlint does not ignore the vendor");
+  assert.ok(fs.readFileSync(path.join(d, "eslint.config.mjs"), "utf8").includes(".non-slop/"), "eslint does not ignore the vendor");
+  const ts = JSON.parse(fs.readFileSync(path.join(d, "tsconfig.json"), "utf8"));
+  assert.ok((ts.exclude || []).includes(".non-slop"), "tsc does not exclude the vendor");
+});
+
 test("STYLE.md parser reads only the Allow section and warns on missing reasons", () => {
   const s = parseStyle("# STYLE\n- rule glass: not in allow\n## Allow\n- rule void: essays\n- font \"Jost\": chosen\n- colour #FBF7EF: paper\n- rule gradients\n## Voice\n- rule hype-copy: no\n");
   assert.deepEqual(s.rules.map((r) => r.id), ["void", "gradients"]);
