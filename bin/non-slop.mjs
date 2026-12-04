@@ -5,7 +5,7 @@ const nodeMajor = Number(process.versions.node.split(".")[0]);
 if (!(nodeMajor >= 18)) { console.error(`non-slop needs Node 18+ (this is ${process.version}). https://nodejs.org`); process.exit(1); }
 import fs from "node:fs";
 import path from "node:path";
-import { scanTarget, formatText, verdict } from "../lib/scan.mjs";
+import { scanTarget, formatText, verdict, readBaseline } from "../lib/scan.mjs";
 import { RULES } from "../lib/rules.mjs";
 import { SEV_ORDER } from "../lib/rules.mjs";
 
@@ -16,6 +16,7 @@ const HELP = `non-slop — remove the defaults nobody chose; keep the choices so
       --min=P0|P1|P2                   lowest severity to report (default P2)
       --fail-on=slop|P0|P1|P2|never    exit 2 when the verdict is SLOP (default) or any counted hit at that level
       --staged                         only files staged in git (pre-commit)
+      --baseline=file                  findings already recorded as a work queue: reported, not scored, not fatal
       --style=path/STYLE.md            allowlist to apply (default: STYLE.md and ## Signature, from the file up to the git root)
       --include-examples               also scan examples/, fixtures/, test/
       --hook                           Claude Code PostToolUse mode (reads hook JSON on stdin)
@@ -25,6 +26,8 @@ const HELP = `non-slop — remove the defaults nobody chose; keep the choices so
   non-slop geometry <contract.json> <captures.json>  enforce declared task geometry budgets
   non-slop init [dir]                  install into a repo: .non-slop/, agent pointers, STYLE.md, pre-commit
       --update  --no-append  --no-hook  --dry-run
+  non-slop adopt [dir]                 adopt the law in a repo with a history: init + the backlog + the gate wired into its check
+      --update  --refresh  --no-append  --no-hook  --dry-run
   non-slop hook [dir]                  (re)install only the pre-commit gate
   non-slop rules [--md]                list the static rules
 
@@ -34,7 +37,7 @@ const argv = process.argv.slice(2);
 const cmd = argv[0] && !argv[0].startsWith("-") ? argv.shift() : "help";
 const flag = (n) => argv.includes("--" + n);
 const opt = (n, d) => { const a = argv.find((x) => x.startsWith(`--${n}=`)); if (a) return a.slice(n.length + 3); const i = argv.indexOf("--" + n); return i >= 0 && argv[i + 1] && !argv[i + 1].startsWith("--") ? argv[i + 1] : d; };
-const positional = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && /^--(min|fail-on|style|out|settle)$/.test(argv[i - 1])));
+const positional = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && /^--(min|fail-on|style|out|settle|baseline)$/.test(argv[i - 1])));
 
 function gateFails(res, failOn) {
   failOn = String(failOn).toUpperCase();
@@ -63,8 +66,11 @@ async function main() {
     }
     const targets = positional.length ? positional : ["."];
     const failOn = opt("fail-on", "slop"); let fail = false; const all = [];
+    const baselineFile = opt("baseline");
+    const baseline = baselineFile ? readBaseline(baselineFile) : null;
+    if (baselineFile && !baseline) console.error(`non-slop: the baseline ${baselineFile} could not be read; every finding counts.`);
     for (const t of targets) {
-      const res = await scanTarget(t, { min: opt("min", "P2"), staged: flag("staged"), style: opt("style"), includeExamples: flag("include-examples") });
+      const res = await scanTarget(t, { min: opt("min", "P2"), staged: flag("staged"), style: opt("style"), includeExamples: flag("include-examples"), baseline });
       if (flag("staged") && !res.filesScanned) continue;
       all.push(res); if (!flag("json")) console.log(formatText(res)); if (gateFails(res, failOn)) fail = true;
     }
@@ -86,12 +92,16 @@ async function main() {
     for (const t of positional) { const r = await renderUrl(t, { out: opt("out"), style: opt("style"), settleMs: +opt("settle", 6000) }); console.log(flag("json") ? JSON.stringify(r, null, 2) : formatRender(r)); if (r.verdict === "SLOP") worst = 2; }
     return worst;
   }
-  if (cmd === "init" || cmd === "hook") {
-    const { init, installHook } = await import("../lib/init.mjs");
+  if (cmd === "init" || cmd === "hook" || cmd === "adopt") {
+    const { init, installHook, adopt } = await import("../lib/init.mjs");
     const dir = positional[0] || ".";
-    const log = cmd === "hook" ? (() => { const l = []; installHook(path.resolve(dir), l, flag("dry-run")); return l; })() : init(dir, { update: flag("update"), append: !flag("no-append"), hook: !flag("no-hook"), dry: flag("dry-run") });
+    let log;
+    if (cmd === "hook") { log = []; installHook(path.resolve(dir), log, flag("dry-run")); }
+    else if (cmd === "adopt") log = await adopt(dir, { update: flag("update"), refresh: flag("refresh"), append: !flag("no-append"), hook: !flag("no-hook"), dry: flag("dry-run") });
+    else log = init(dir, { update: flag("update"), append: !flag("no-append"), hook: !flag("no-hook"), dry: flag("dry-run") });
     console.log((flag("dry-run") ? "non-slop (dry run, nothing written)\n" : "non-slop installed\n") + log.map((l) => "  " + l).join("\n"));
     if (cmd === "init") console.log("\nNext: fill in STYLE.md (your deliberate choices), then tell your agent:\n  \"Read .non-slop/AGENTS.md and follow it for every UI change. STYLE.md wins.\"");
+    if (cmd === "adopt") console.log("\nThe gate now runs in this repository's own check. The backlog in non-slop-baseline.json is work to do, not a clearance.");
     return 0;
   }
   console.error(HELP); return 1;

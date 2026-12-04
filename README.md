@@ -20,6 +20,12 @@ or, if you prefer npx:
 npx -y github:Nonarkara/Non-Slop init
 ```
 
+**In a repository that already has a history**, use `adopt` instead of `init`. It does everything `init` does, and adds the two things an existing repository needs: the findings that are already there are written down as a **backlog** — a work queue, not a clearance and not a naming — and the scan is wired into the check the repository already runs, so a new design fails before it reaches a human.
+
+```bash
+npx -y github:Nonarkara/Non-Slop adopt
+```
+
 That adds:
 
 - `.non-slop/`: the rules, skills and scanner (a copy, so it works offline and pins a version).
@@ -69,7 +75,7 @@ node .non-slop/bin/non-slop.mjs rules                        # every rule
 
 - **scan** finds what's certain from source: 47 rules for fonts, colour, depth, layout, motion, icons, copy, imagery, accessibility and languages (EN/TH/ZH). Each hit has a severity (P0 anyone notices, P1 a designer notices, P2 polish), a fix, and when it's fine to keep. It judges the stack, not the item: one hit is a question; a stack is SLOP. Three hits are listed as **REVIEW**: they quote the sentence, add no points, and do not rewrite it — an empty promise (`generic-promise`), a passive with no actor (`agentless-passive`), and a process noun hiding its verb (`zombie-noun`).
 - **render** loads the page at 1440, 1024 and 390 (plus a 320px reflow check), saves screenshots and a black-and-white **silhouette**, and measures stretch-to-fill, void, map share, bars, shadows, radii, pills, contrast, tap targets and keyboard focus. Install Playwright once with `npm i -D playwright && npx playwright install chromium`.
-- `--json` for tools, `--fail-on=P0|P1|slop|never` for gates, `--staged` for hooks. **It reads what your repository ships.** Inside a git repository the file list is git's own answer — `git ls-files --cached --others --exclude-standard` — so a virtualenv, a build output, a parked worktree and anything else your `.gitignore` calls "never ship" is not read, and a new uncommitted file still is. Outside a repository, or on a directory your repository itself ignores, the whole tree is read. Files bigger than 8 MB, and binary files, are listed and not scored. Symlinks are followed; a link that resolves to `/`, `/proc`, `/sys`, `/dev`, or `/run` is named and not walked, including when that link is the path you scanned. `init` does not write through a symlink, or to a path that resolves outside the project (the hook included).
+- `--json` for tools, `--fail-on=P0|P1|slop|never` for gates, `--staged` for hooks, `--baseline=file` for the backlog. **It reads what your repository ships.** Inside a git repository the file list is git's own answer — `git ls-files --cached --others --exclude-standard` — so a virtualenv, a build output, a parked worktree and anything else your `.gitignore` calls "never ship" is not read, and a new uncommitted file still is. Outside a repository, or on a directory your repository itself ignores, the whole tree is read. **A backlog is not a clearance.** `--baseline` marks the findings already recorded in `non-slop-baseline.json` as BACKLOG: they are listed and counted in `summary.backlog`, and they carry no points and fail nothing. Everything else is new and it fails. The backlog file has no owner, reason, anchor or expiry, and says so — every entry stays until it is fixed or properly named in `STYLE.md`. Files bigger than 8 MB, and binary files, are listed and not scored. Symlinks are followed; a link that resolves to `/`, `/proc`, `/sys`, `/dev`, or `/run` is named and not walked, including when that link is the path you scanned. `init` does not write through a symlink, or to a path that resolves outside the project (the hook included).
 
 It is a screen, not a judge. Render it, look at it, and get a second reviewer.
 

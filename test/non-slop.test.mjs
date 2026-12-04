@@ -7,7 +7,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { scanTarget, MAX_SCAN_BYTES } from "../lib/scan.mjs";
 import { parseStyle, inlineAllows } from "../lib/style.mjs";
-import { init, adapters } from "../lib/init.mjs";
+import { init, adopt, adapters } from "../lib/init.mjs";
 import { catalogMarkdown } from "../lib/catalog.mjs";
 import { contrast, parseColour } from "../lib/colour.mjs";
 
@@ -96,6 +96,84 @@ test("a scan of a directory the repository itself ignores still reads the tree",
   fs.copyFileSync(path.join(FX, "slop/index.html"), path.join(d, "dist/index.html"));
   const res = await scanTarget(path.join(d, "dist"));
   assert.ok(res.findings.some((f) => f.rel === "index.html"), "an explicitly asked-for directory was not read");
+});
+
+test("the backlog is a work queue, not a clearance: old findings do not fail, new ones do", { timeout: 20000 }, async () => {
+  const d = tmp();
+  fs.writeFileSync(path.join(d, "index.html"), "<html lang=\"en\"><body><h1>Clean</h1></body></html>\n");
+  const res = await scanTarget(d);
+  assert.equal(res.findings.length, 0);
+
+  // A finding that is already in the queue.
+  fs.copyFileSync(path.join(FX, "slop/index.html"), path.join(d, "landing.html"));
+  const before = await scanTarget(d);
+  const hits = before.findings.filter((f) => f.status === "FAIL");
+  assert.ok(hits.length, "the slop fixture should fire");
+  const baseline = { keys: new Set(hits.map((f) => `${f.id}@${f.rel}`)) };
+  const after = await scanTarget(d, { baseline });
+  const marked = after.findings.find((f) => f.rel === hits[0].rel && f.id === hits[0].id);
+  assert.equal(marked.status, "BACKLOG", "a queued finding must be marked, not counted");
+  assert.equal(after.summary.points, 0, "a queued finding must not carry points");
+  assert.equal(after.summary.backlog, hits.length);
+  assert.equal(after.summary.verdict, "OK");
+
+  // And a finding that is NOT in the queue still counts.
+  fs.copyFileSync(path.join(FX, "slop/index.html"), path.join(d, "other.html"));
+  const mixed = await scanTarget(d, { baseline });
+  assert.ok(mixed.findings.some((f) => f.status === "FAIL"), "a new finding must still fail");
+});
+
+test("adopt gives a repository with a history the law, a backlog, and a gate that fails on what is new", { timeout: 60000 }, async () => {
+  const d = tmp();
+  const env = { ...process.env, GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@t", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@t" };
+  const git = (...a) => spawnSync("git", a, { cwd: d, encoding: "utf8", env });
+  git("init", "-q");
+  fs.writeFileSync(path.join(d, "package.json"), JSON.stringify({ name: "x", version: "1.0.0", scripts: { check: "npm test" } }, null, 2));
+  fs.writeFileSync(path.join(d, "index.html"), "<html lang=\"en\"><body><h1>Clean</h1></body></html>\n");
+
+  await adopt(d);
+
+  // The check the repository already runs now runs the scan.
+  const pkg = JSON.parse(fs.readFileSync(path.join(d, "package.json"), "utf8"));
+  assert.ok(pkg.scripts.check.includes("check:slop"), "the check does not run the scan: " + pkg.scripts.check);
+  assert.ok(pkg.scripts["check:slop"].includes("--baseline"), "the scan does not read the backlog");
+  // The backlog is written down, and it says it is not a clearance.
+  const bl = JSON.parse(fs.readFileSync(path.join(d, "non-slop-baseline.json"), "utf8"));
+  assert.ok(Array.isArray(bl.entries));
+  assert.ok(/not a clearance/i.test(bl.note), "the backlog does not say it is not a clearance");
+
+  // The gate passes on the repository as it stands.
+  const gate = () => spawnSync("node", [path.join(d, ".non-slop/bin/non-slop.mjs"), "scan", ".", "--baseline", "non-slop-baseline.json", "--fail-on=P1"], { cwd: d, encoding: "utf8" });
+  assert.equal(gate().status, 0, "the gate failed on a clean repository");
+
+  // A new defect fails it.
+  fs.copyFileSync(path.join(FX, "slop/index.html"), path.join(d, "landing.html"));
+  assert.notEqual(gate().status, 0, "the gate did not fail on a new defect");
+});
+
+test("adopt --refresh shrinks the queue and refuses to absorb what is new", { timeout: 60000 }, async () => {
+  const d = tmp();
+  const env = { ...process.env, GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@t", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@t" };
+  const git = (...a) => spawnSync("git", a, { cwd: d, encoding: "utf8", env });
+  git("init", "-q");
+  fs.writeFileSync(path.join(d, "package.json"), JSON.stringify({ name: "x", version: "1.0.0", scripts: {} }, null, 2));
+  fs.copyFileSync(path.join(FX, "slop/index.html"), path.join(d, "landing.html"));
+  await adopt(d);
+  const first = JSON.parse(fs.readFileSync(path.join(d, "non-slop-baseline.json"), "utf8"));
+  assert.ok(first.entries.length > 0, "the backlog was not written");
+
+  // One is fixed, one is new. The queue loses the fixed one and does NOT
+  // take the new one: absorbing it would be the same as naming a slop to
+  // silence the scan.
+  fs.writeFileSync(path.join(d, "landing.html"), "<html lang=\"en\"><body><h1>Fixed</h1></body></html>\n");
+  fs.copyFileSync(path.join(FX, "slop/index.html"), path.join(d, "fresh.html"));
+  await adopt(d, { refresh: true });
+  const second = JSON.parse(fs.readFileSync(path.join(d, "non-slop-baseline.json"), "utf8"));
+  const keys = second.entries.map((e) => e.key);
+  assert.ok(!keys.some((k) => k.includes("landing.html")), "a fixed finding stayed in the queue");
+  assert.ok(!keys.some((k) => k.includes("fresh.html")), "a new finding was absorbed into the queue");
+  const gate = spawnSync("node", [path.join(d, ".non-slop/bin/non-slop.mjs"), "scan", ".", "--baseline", "non-slop-baseline.json", "--fail-on=P1"], { cwd: d, encoding: "utf8" });
+  assert.notEqual(gate.status, 0, "the gate did not fail on the new finding");
 });
 
 test("STYLE.md parser reads only the Allow section and warns on missing reasons", () => {
