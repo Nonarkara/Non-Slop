@@ -62,6 +62,42 @@ test("inline allow and glob-scoped allow", async () => {
   assert.equal(inlineAllows("x /* non-slop-allow-file */").wholeFile, true);
 });
 
+test("the scan measures the surface the repository ships, not the files it ignores", { timeout: 20000 }, async () => {
+  const d = tmp();
+  const git = (...a) => execFileSync("git", a, { cwd: d, encoding: "utf8" });
+  git("init", "-q");
+  fs.writeFileSync(path.join(d, ".gitignore"), ".worktrees/\nengine/.venv/\n*.log\n");
+  fs.writeFileSync(path.join(d, "index.html"), "<html lang=\"en\"><body><h1>Shipped</h1></body></html>\n");
+  fs.mkdirSync(path.join(d, ".worktrees/agent"), { recursive: true });
+  fs.copyFileSync(path.join(FX, "slop/index.html"), path.join(d, ".worktrees/agent/index.html"));
+  fs.mkdirSync(path.join(d, "engine/.venv/site-packages"), { recursive: true });
+  fs.copyFileSync(path.join(FX, "slop/index.html"), path.join(d, "engine/.venv/site-packages/index.html"));
+  fs.copyFileSync(path.join(FX, "slop/index.html"), path.join(d, "engine/build.log"));
+
+  const res = await scanTarget(d);
+  const rels = res.findings.map((f) => f.rel);
+  assert.ok(!rels.some((r) => r.startsWith(".worktrees/")), "an ignored worktree was scanned: " + rels.join(", "));
+  assert.ok(!rels.some((r) => r.startsWith("engine/.venv/")), "an ignored virtualenv was scanned: " + rels.join(", "));
+  assert.ok(!rels.some((r) => r.endsWith(".log")), "an ignored log was scanned: " + rels.join(", "));
+
+  // AND THE GUARD IS NOT VACUOUS: a real file in the tree is still scanned,
+  // even before it is committed.
+  fs.copyFileSync(path.join(FX, "slop/index.html"), path.join(d, "page.html"));
+  const res2 = await scanTarget(d);
+  assert.ok(res2.findings.some((f) => f.rel === "page.html"), "a shipped file was not scanned");
+});
+
+test("a scan of a directory the repository itself ignores still reads the tree", { timeout: 20000 }, async () => {
+  const d = tmp();
+  const git = (...a) => execFileSync("git", a, { cwd: d, encoding: "utf8" });
+  git("init", "-q");
+  fs.writeFileSync(path.join(d, ".gitignore"), "dist/\n");
+  fs.mkdirSync(path.join(d, "dist"), { recursive: true });
+  fs.copyFileSync(path.join(FX, "slop/index.html"), path.join(d, "dist/index.html"));
+  const res = await scanTarget(path.join(d, "dist"));
+  assert.ok(res.findings.some((f) => f.rel === "index.html"), "an explicitly asked-for directory was not read");
+});
+
 test("STYLE.md parser reads only the Allow section and warns on missing reasons", () => {
   const s = parseStyle("# STYLE\n- rule glass: not in allow\n## Allow\n- rule void: essays\n- font \"Jost\": chosen\n- colour #FBF7EF: paper\n- rule gradients\n## Voice\n- rule hype-copy: no\n");
   assert.deepEqual(s.rules.map((r) => r.id), ["void", "gradients"]);
