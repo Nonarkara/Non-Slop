@@ -242,6 +242,28 @@ test("a project-wide rule is the same finding whatever files the scanner was giv
   if (file) assert.ok(baselineKey(file).includes("@"), "a file-scoped key lost its file: " + baselineKey(file));
 });
 
+test("a rule about the whole project is not judged from a part of it", { timeout: 20000 }, async () => {
+  const d = tmp();
+  const env = { ...process.env, GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@t", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@t" };
+  const git = (...a) => spawnSync("git", a, { cwd: d, encoding: "utf8", env });
+  git("init", "-q");
+  // The project has a reduced-motion path in one file, and an animation in
+  // another. Asked of the whole tree, the rule sees the path and stays quiet.
+  fs.writeFileSync(path.join(d, "a.css"), ".x { color: #111111; }\n@media (prefers-reduced-motion: no-preference) { .y { animation: fade 1s; } }\n@keyframes fade { from { opacity: 0 } to { opacity: 1 } }\n");
+  fs.writeFileSync(path.join(d, "b.css"), ".z { animation: slide 1s; }\n@keyframes slide { from { left: 0 } to { left: 1px } }\n");
+  const whole = await scanTarget(d);
+  assert.ok(!whole.findings.some((f) => f.id === "reduced-motion"), "the whole project does have the path, so the rule must not fire");
+
+  // Asked of a part -- the staged files, in a commit hook -- the path is not
+  // there, and the rule would answer wrongly and block a commit for a
+  // finding that is not there. So it is not judged, and the note says so.
+  git("add", "b.css");
+  const part = await scanTarget(d, { staged: true });
+  assert.ok(part.filesScanned >= 1, "the staged scan read nothing, so this proves nothing");
+  assert.ok(!part.findings.some((f) => f.id === "reduced-motion"), "a part of the project must not produce a project-wide finding");
+  assert.ok(part.note.some((n) => /project-wide rule/.test(n)), "the note does not say what was left out: " + JSON.stringify(part.note));
+});
+
 test("STYLE.md parser reads only the Allow section and warns on missing reasons", () => {
   const s = parseStyle("# STYLE\n- rule glass: not in allow\n## Allow\n- rule void: essays\n- font \"Jost\": chosen\n- colour #FBF7EF: paper\n- rule gradients\n## Voice\n- rule hype-copy: no\n");
   assert.deepEqual(s.rules.map((r) => r.id), ["void", "gradients"]);
