@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { scanTarget, MAX_SCAN_BYTES } from "../lib/scan.mjs";
+import { scanTarget, MAX_SCAN_BYTES, baselineKey } from "../lib/scan.mjs";
 import { parseStyle, inlineAllows } from "../lib/style.mjs";
 import { init, adopt, adapters } from "../lib/init.mjs";
 import { catalogMarkdown } from "../lib/catalog.mjs";
@@ -109,7 +109,7 @@ test("the backlog is a work queue, not a clearance: old findings do not fail, ne
   const before = await scanTarget(d);
   const hits = before.findings.filter((f) => f.status === "FAIL");
   assert.ok(hits.length, "the slop fixture should fire");
-  const baseline = { keys: new Set(hits.map((f) => `${f.id}@${f.rel}`)) };
+  const baseline = { keys: new Set(hits.map(baselineKey)) };
   const after = await scanTarget(d, { baseline });
   const marked = after.findings.find((f) => f.rel === hits[0].rel && f.id === hits[0].id);
   assert.equal(marked.status, "BACKLOG", "a queued finding must be marked, not counted");
@@ -220,6 +220,26 @@ test("the vendor is excluded from the repository's own linter and type checker",
   assert.ok(fs.readFileSync(path.join(d, "eslint.config.mjs"), "utf8").includes(".non-slop/"), "eslint does not ignore the vendor");
   const ts = JSON.parse(fs.readFileSync(path.join(d, "tsconfig.json"), "utf8"));
   assert.ok((ts.exclude || []).includes(".non-slop"), "tsc does not exclude the vendor");
+});
+
+test("a project-wide rule is the same finding whatever files the scanner was given", { timeout: 20000 }, async () => {
+  const d = tmp();
+  // "no reduced-motion path anywhere" is one finding about the whole project.
+  // It is reported against whichever file the scanner met first, and the
+  // pre-commit hook only looks at the staged files -- so the file can change
+  // between two runs of the same code.
+  fs.writeFileSync(path.join(d, "a.css"), ".x { color: #111111; }\n");
+  fs.writeFileSync(path.join(d, "b.css"), ".y { animation: fade 1s; }\n@keyframes fade { from { opacity: 0 } to { opacity: 1 } }\n");
+  const one = await scanTarget(d);
+  const two = await scanTarget(d);
+  assert.ok(one.findings.some((f) => f.id === "reduced-motion"), "the rule should fire");
+  assert.equal(baselineKey(one.findings.find((f) => f.id === "reduced-motion")), "reduced-motion");
+  assert.equal(baselineKey(two.findings.find((f) => f.id === "reduced-motion")), "reduced-motion");
+
+  // A file-scoped rule keeps its file in the key: that is where the work is.
+  const scoped = await scanTarget(d);
+  const file = scoped.findings.find((f) => f.scope !== "project" && f.rel);
+  if (file) assert.ok(baselineKey(file).includes("@"), "a file-scoped key lost its file: " + baselineKey(file));
 });
 
 test("STYLE.md parser reads only the Allow section and warns on missing reasons", () => {
