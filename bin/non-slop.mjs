@@ -106,4 +106,17 @@ async function main() {
   }
   console.error(HELP); return 1;
 }
-main().then((c) => process.exit(c), (e) => { console.error("non-slop: " + (e.message || e)); process.exit(1); });
+/**
+ * The exit code is SET, not taken with process.exit().
+ *
+ * stdout to a pipe is buffered, and process.exit() does not wait for it. A
+ * large --json report -- a repository with a few hundred findings -- was cut
+ * off at 64 KB, and the tool that read it got a truncated document that would
+ * not parse, with the exit code still saying what happened. A report that
+ * arrives half-written is worse than no report: it looks like a small
+ * finding set.
+ *
+ * Setting process.exitCode and returning lets Node flush stdout and then
+ * leave with the same code.
+ */
+main().then((c) => { process.exitCode = c; }, (e) => { console.error("non-slop: " + (e.message || e)); process.exitCode = 1; });

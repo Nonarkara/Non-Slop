@@ -176,6 +176,18 @@ test("adopt --refresh shrinks the queue and refuses to absorb what is new", { ti
   assert.notEqual(gate.status, 0, "the gate did not fail on the new finding");
 });
 
+test("a large --json report arrives whole: stdout to a pipe is flushed before the process leaves", { timeout: 60000 }, async () => {
+  const d = tmp();
+  execFileSync("git", ["init", "-q"], { cwd: d });
+  // Many files, each with many findings: a report far past 64 KB.
+  for (let i = 0; i < 60; i++) fs.copyFileSync(path.join(FX, "slop/index.html"), path.join(d, `page-${i}.html`));
+  const r = spawnSync("node", [CLI, "scan", d, "--json"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  assert.ok(r.stdout.length > 65536, "the report is not big enough to prove anything: " + r.stdout.length);
+  let j = null;
+  try { j = JSON.parse(r.stdout); } catch (e) { assert.fail("the report did not parse: " + e.message + " (bytes: " + r.stdout.length + ")"); }
+  assert.ok(j.findings.length > 100, "the report lost findings: " + j.findings.length);
+});
+
 test("STYLE.md parser reads only the Allow section and warns on missing reasons", () => {
   const s = parseStyle("# STYLE\n- rule glass: not in allow\n## Allow\n- rule void: essays\n- font \"Jost\": chosen\n- colour #FBF7EF: paper\n- rule gradients\n## Voice\n- rule hype-copy: no\n");
   assert.deepEqual(s.rules.map((r) => r.id), ["void", "gradients"]);
