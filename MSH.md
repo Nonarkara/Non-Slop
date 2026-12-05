@@ -103,20 +103,33 @@ Kept on purpose:
 Unverified:
 ```
 
-**PASS** = no B-fails, scanner clean or explained, independent auditor named.  
+**PASS** = no B-fails, scanner clean or explained, independent auditor named, §E walked or marked unverified.  
 **REVISE** = fixable MSH without product loss.  
-**BLOCK** = first-screen void/bleed, self-review only, or map/geo hallucination on a live pin.
+**BLOCK** = first-screen void/bleed, self-review only, map/geo hallucination on a live pin, or a copied asset or brand (§E6).
+
+### E. Craft the scan does not settle
+
+Walk these on the rendered page. A dealt theme, a palette from a catalog, or a cloned site does not pass them. Optional tools, and the ones refused, are in [docs/external-tools.md](docs/external-tools.md).
+
+| # | Check | Pass if | Fail if |
+|---|---|---|---|
+| E1 | Reference | The direction is the subject's own material, or images the owner supplied. The note says what was taken (crop, proportion, material) and what was left (the file, the type, the brand) | The page was dealt from a theme catalog, or traced from someone else's site |
+| E2 | Browser | The page was opened at 390 and 1440 before handoff. The headline, one fact and the action were checked on the hero before the rest of the page existed | The review is source only, or a screenshot of the editor |
+| E3 | Text | Headings wrap on their own. A cut-off value can be read in full without a hover-only tip. Changing numbers are tabular. A muted line under every title that only repeats the title is not there (NG-07); one lede under the page's one heading is fine | One italic or recoloured word in a plain heading (NG-03, `accent-word`), or a field under 16px (`input-under-16`) |
+| E4 | Motion | Only transform and opacity move. A pulse sits beside a live value and its time, or it is absent | `transition: all` (`transition-all`); width, height, top or left animated; a tiny pulsing dot with no reading (`status-ping`, NG-08) |
+| E5 | Forms | An error keeps what was typed, names the fix, and is announced. Colour is never the only cue. Enter during IME composition does not submit. Success appears only after the request succeeded | A thank-you with no request behind it; a red border as the only error |
+| E6 | Clean room | Another interface was read for what click, focus and error do | Its assets, words or brand were copied |
 
 ---
 
 ## 4. Builder procedure (short)
 
-1. Brief: who, one job, hierarchy, constraints, subject-world direction.  
+1. Brief: who, one job, hierarchy, constraints, subject-world direction. A reference image is named (what is taken, what is left) or it is not used.  
 2. Relationships before rectangles (proximity, scale, empty-space job).  
 3. Real content (long Thai/DE, empty, error, 10× rows).  
 4. Compact composition at 390 + 1440 before adding scroll.  
 5. Symbols where meaning is clear; prose ≤65ch.  
-6. Scan + screenshots + **different** auditor with §3.
+6. Open the hero in a browser at 390 and 1440, then the rest of the page. Scan + **different** auditor with §3, including §E.
 
 ---
 

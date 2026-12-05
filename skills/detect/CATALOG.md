@@ -14,6 +14,7 @@ Severity: **P0** anyone notices · **P1** a designer notices · **P2** polish. A
 | `tasteful-font` | P2 | The second-order 'tasteful free font' (Fraunces, Instrument Serif, Playfair…) picked because it isn't Inter | Fine if it fits the subject; otherwise choose from the subject's world and record the reason. | Listed in STYLE.md. |
 | `eyebrow-caps` | P2 | Tracked all-caps eyebrow labels used as template chrome (≥3) | Drop the label or make it carry real information in sentence case. | A wayfinding or signage system that really uses caps. |
 | `type-scale` | P2 | More than 8 font sizes in one stylesheet (no type scale) | State a scale (e.g. 1.25 or 1.333) and map every size to a step; ≤8 sizes. | STYLE.md lists it |
+| `accent-word` | P2 | One italic or recoloured word inside a plain heading (NG-03) | Set the whole heading one way. A line break or a second size can carry the emphasis. | STYLE.md names this one accent as the product's signature. |
 | `font-not-loaded` | P1 | A named web font is declared but never loaded (silent fallback) | Load it (@font-face, a <link>, next/font or @fontsource) or remove it from the stack. | STYLE.md lists it |
 
 ### Colour
@@ -59,6 +60,8 @@ Severity: **P0** anyone notices · **P1** a designer notices · **P2** polish. A
 | `effect-library` | P2 | Stock effect components (Aceternity / Magic UI: spotlight, meteors, beams, aurora…) | Remove; one orchestrated moment beats a kit of effects. | STYLE.md lists it |
 | `bounce-easing` | P2 | Bounce/elastic easing | Ease-out, 150–250 ms, transform/opacity only. | A playful product where bounce is the voice (STYLE.md). |
 | `fade-up-everything` | P2 | The same fade-up-on-scroll on every section (≥4) | One orchestrated moment, or none; motion should answer an action. | STYLE.md lists it |
+| `status-ping` | P2 | A tiny pulsing dot used as a status (NG-08) | Say the status in words, with the time of the reading. A pulse belongs beside a value that is actually live, and STYLE.md has to say so. | The dot is a real live reading, named in STYLE.md. |
+| `transition-all` | P2 | A transition of every property, layout included | Name the properties that change, usually transform and opacity. Leave width, height, top and left alone. | A reset that turns transitions off, named in STYLE.md. |
 | `count-up` | P2 | Count-up stat animation | Show the real number, with its date and source. | STYLE.md lists it |
 
 ### Icons
@@ -97,6 +100,7 @@ Severity: **P0** anyone notices · **P1** a designer notices · **P2** polish. A
 | `img-alt` | P1 | Images without alt (use alt="" for decoration) | Describe what the image says, in the page's language; alt="" if decorative. | *access: ask the owner* |
 | `unnamed-button` | P1 | Icon-only button with no accessible name | Add aria-label (in the page's language) or visible text. | *access: ask the owner* |
 | `focus-removed` | P1 | Focus outline removed with no :focus-visible replacement anywhere | Keep a visible focus style (outline 2px, offset 2px) on every interactive element. | *access: ask the owner* |
+| `input-under-16` | P1 | A text field under 16px (a phone zooms the page on focus) | Set inputs, textareas and selects to at least 16px. A smaller size may live inside a desktop min-width query. | *access: ask the owner* |
 | `viewport` | P1 | Page has <head> but no viewport meta, or blocks zoom | <meta name="viewport" content="width=device-width, initial-scale=1">; never user-scalable=no or maximum-scale=1. | *access: ask the owner* |
 | `safe-area-missing` | P1 | viewport-fit=cover with no safe-area compensation (SP-16: the bar under the home indicator) | Pad fixed bars by env(safe-area-inset-bottom) and keep content clear of env(safe-area-inset-top). | STYLE.md lists it |
 

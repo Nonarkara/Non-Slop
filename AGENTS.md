@@ -106,7 +106,7 @@ node .non-slop/bin/non-slop.mjs scan .                 # source tells, honours S
 node .non-slop/bin/non-slop.mjs render http://localhost:3000   # needs Playwright
 ```
 
-(Inside the Non-Slop repo itself, or with npx: `npx github:Nonarkara/Non-Slop scan .`.) Then open the screenshots at 1440, 1024 and 390, and the **silhouette**: if the block outline could belong to any SaaS landing page, redesign the hierarchy, not the colours. Fix every SLOP hit that isn't ALLOWED. A hit marked **ASK-OWNER** is an access rule the owner already listed (contrast, focus, alt, an unnamed control, lang, zoom, reduced motion): raise it, don't change it. Explain or fix every REVIEW hit. The scanner is a screen, not a judge. Catalog and fixes: `skills/detect/`.
+(Inside the Non-Slop repo itself, or with npx: `npx github:Nonarkara/Non-Slop scan .`.) Then open the screenshots at 1440, 1024 and 390, and the **silhouette**: if the block outline could belong to any SaaS landing page, redesign the hierarchy, not the colours. Fix every SLOP hit that isn't ALLOWED. A hit marked **ASK-OWNER** is an access rule the owner already listed (contrast, focus, alt, an unnamed control, lang, zoom, reduced motion, a text field under 16px): raise it, don't change it. Optional tools, and the ones refused, are in `docs/external-tools.md`. Explain or fix every REVIEW hit. The scanner is a screen, not a judge. Catalog and fixes: `skills/detect/`.
 
 ## 6. Before merge: a different reviewer
 
