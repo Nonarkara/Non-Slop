@@ -164,10 +164,14 @@ test("a short summary is not a duplicate of a long chapter", async (t) => {
     let seed = 7; const rand = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
     const vocab = ["water", "people", "house", "night", "quiet", "road", "field", "stone", "light", "hand", "word", "door", "tree", "rain", "book"];
     const chapter = Array.from({ length: 220 }, () => vocab[Math.floor(rand() * vocab.length)]).join(" ");
+    // A short panel whose words are quoted verbatim inside the long chapter: a
+    // quote is not a content loop. Under min-normalisation this scored 0.92.
+    const quote = "the water level people house night quiet road field stone";
     await page.setContent(`<!doctype html><html><body>
       <section class="summary">${summary}</section>
-      <section class="chapter">${chapter}</section>
-      <section class="copy">${chapter}</section>
+      <section class="quote">${quote}</section>
+      <section class="chapter">${chapter} ${quote}</section>
+      <section class="copy">${chapter} ${quote}</section>
     </body></html>`);
     const d = await page.evaluate(inPageMetrics);
     assert.equal(d.duplicateSections, 1, "only the two identical chapters may count as duplicates, got " + d.duplicateSections);
