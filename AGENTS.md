@@ -12,7 +12,7 @@ use task-specific budgets, real viewport/state captures, a failing regression
 mutation and independent review. The guide's fixture numbers are not universal.
 <!-- /decision-geometry:v1 -->
 
-<!-- slop-field-guide:v3 -->
+<!-- slop-field-guide:v4 -->
 ## Design slop & layout hallucination (Non's law)
 Edition: Dr Non Arkara's edition · linkedin.com/in/drnon · canonical Nonarkara/Non-Slop.
 Full guide: `docs/design/SLOP-FIELD-GUIDE.md`. Binding: `docs/design/SLOP-BINDING.md`.
@@ -33,7 +33,7 @@ Three "spatial hallucinations": layout MSH (unjustified space), geometry faults 
 11. Never invent data/proof, rename product, reorder sections, or "fix" by deleting earned content. Handwriting credited "Dr Non's own handwriting".
 12. No scores, quotas or AI-likeness percentages. Evidence + independent reviewer decide. Repairs follow runbooks (§17); measurements follow §18.
 13. Resolutions O16–O23: hit-area ≠ visual box; script faces don't count toward ≤2 families; data cells aren't boxes; consent = slim band; shipped-locale stress = real (S1).
-<!-- /slop-field-guide:v3 -->
+<!-- /slop-field-guide:v4 -->
 
 
 

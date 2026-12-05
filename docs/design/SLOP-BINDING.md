@@ -6,8 +6,10 @@ writes its own binding next to its own `STYLE.md` and its own instruments; this 
 is the shape of that binding and the shared rules.
 
 **The guide:** `docs/design/SLOP-FIELD-GUIDE.md` — "DESIGN-SLOP & LAYOUT-HALLUCINATION
-FIELD GUIDE, Dr Non Arkara's edition", v2026.12-non.3, 3 December 2026. It is vendored
-here byte-for-byte with a provenance header. Do not edit it by hand.
+FIELD GUIDE, Dr Non Arkara's edition", v2026.12-non.4, 5 December 2026. This repository
+holds the canonical copy: the upstream draft lives outside it, and a change here is a
+change to the law. Change it with the reason recorded in the guide's section 16 and the
+version line bumped.
 
 **What this file is for.** The guide is a general law for any product. A product has
 its own canon, its own instruments and its own named style. A binding says which of
@@ -65,6 +67,6 @@ same thing two ways, and names the nine families that had no instrument at all.
 ## Provenance
 
 Guide: "DESIGN-SLOP & LAYOUT-HALLUCINATION FIELD GUIDE — Dr Non Arkara's edition",
-v2026.12-non.3, 3 December 2026. Credits, the eight Romney specimens and their
+v2026.12-non.4, 5 December 2026. Credits, the eight Romney specimens and their
 designers, Damir Sokolovsky's unslop methods, and Dr Non Arkaraprasertkul's MSH,
 glance path and kinetic grids are in section 16 of the guide.

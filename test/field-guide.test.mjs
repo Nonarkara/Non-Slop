@@ -197,3 +197,85 @@ test("the new metrics are measured in a real browser, on a page that carries the
     await page.close();
   } finally { await browser.close(); }
 });
+
+// ── The long-form document exemption (added 2026-12-05) ─────────────────────────
+// Proven on the Dao De Jing reader: a 594-screen book reported as a runaway
+// landing page, its 81 chapters reported as duplicate sections (each chapter's
+// panels are nested inside the chapter, so containment is 1 by definition), its
+// closed overlay scrims reported as a wall on load, and a 10px metadata label
+// reported as a 101em prose line. Each rule still has to fire on a page that
+// really carries the defect, so both sides are proved here.
+
+const THAI = "ความเงียบคือคำตอบที่หายไปจากห้องเรียนของฉันในวันที่ครู่นั่งอยู่กับไม้เรียวชิ้นเดียวกับนักเรียนทั้งห้อง";
+const LONGFORM_CSS = `body{font-family:"IBM Plex Sans Thai",sans-serif;margin:0}
+  .scrim{position:fixed;inset:0;background:rgba(0,0,0,.55)}
+  .scrim.closed{opacity:0;visibility:hidden}
+  .meta{font-size:10px;letter-spacing:.1em;width:1000px;white-space:nowrap}
+  p{max-width:30em;font-size:17px}`;
+
+// Each unit gets text of its own, so the only containment left in the page is the
+// panel inside its own chapter — which is structure, not repeated content.
+const uniq = (seed, len) => { let x = (seed * 2654435761) % 4294967296; let out = ""; for (let k = 0; k < len; k++) { x = (x * 1103515245 + 12345) % 2147483648; out += String.fromCharCode(97 + (x % 26)); } return out; };
+const docPage = ({ sections, painted, tall }) => `<!doctype html><html lang="th"><head><meta charset="utf-8"><style>${LONGFORM_CSS}</style></head>
+<body><div class="scrim ${painted ? "" : "closed"}"></div>
+<p class="meta">${"ORIGINAL TEXT · 道德經 · 王弼 · ".repeat(8)}</p>
+${Array.from({ length: sections }, (_, i) => `<section id="ch${i}"><h2>บทที่ ${i}</h2><p>${uniq(i, 40)} ${THAI} ${THAI} ${THAI}</p><section class="panel"><h3>ลองทำ</h3><p>${uniq(i + 100, 40)} ${THAI} ${THAI}</p></section></section>`).join("\n")}
+<div style="height:${tall}px"></div></body></html>`;
+
+test("a long-form document is not a runaway page, a duplicate, a wall on load or a long line", async (t) => {
+  let chromium;
+  try { ({ chromium } = await import("playwright")); } catch { t.skip("playwright not installed"); return; }
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    const { inPageMetrics } = await import("../lib/render.mjs");
+
+    await page.setContent(docPage({ sections: 25, painted: false, tall: 400000 }));
+    const d = await page.evaluate(inPageMetrics);
+
+    assert.equal(d.modalOnLoad, false, "a closed overlay must not read as a wall on load");
+    assert.equal(d.duplicateSections, 0, "a panel nested inside its chapter is structure, not repeated content: " + d.duplicateSections + " " + JSON.stringify(d.duplicateSectionExamples));
+    assert.equal(d.longFormDocument, true, "25 content units should mark this a long-form document");
+    assert.ok(!fires("vertical-runaway", d), "a long document is not a runaway landing page");
+    assert.ok(!fires("vertical-runaway-severe", d), "a long document is not a severe runaway");
+    assert.ok(d.defaultFont === false, "a Thai page set in a Thai house face is not a default-font page");
+    assert.ok(d.maxLineEm > 0, "the measure was not measured at all: " + d.maxLineEm);
+    assert.ok(d.maxLineEm <= 32, "a 10px metadata label (1000px wide = 100em) is not a reading measure: " + d.maxLineEm);
+    assert.ok(!fires("long-lines", d), "long-lines fired on a 30em column: " + d.maxLineEm);
+
+    await page.close();
+  } finally { await browser.close(); }
+});
+
+test("the same rules still fire on a page that really carries the defects", async (t) => {
+  let chromium;
+  try { ({ chromium } = await import("playwright")); } catch { t.skip("playwright not installed"); return; }
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    const { inPageMetrics } = await import("../lib/render.mjs");
+
+    // A landing page: a painted overlay, two identical sections, a 100em prose
+    // block, three headings and a very tall page.
+    const body = `${THAI} ${THAI}`;
+    const runaway = `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>${LONGFORM_CSS}</style></head>
+<body><div class="scrim"></div>
+<section><h2>Same</h2><p>${body}</p></section>
+<section><h2>Same</h2><p>${body}</p></section>
+<section><h2>Three</h2><p style="max-width:none;width:1100px">${body}</p></section>
+<div style="height:300000px"></div></body></html>`;
+    await page.setContent(runaway);
+    const d = await page.evaluate(inPageMetrics);
+
+    assert.equal(d.modalOnLoad, true, "a painted overlay must still read as a wall on load");
+    assert.ok(fires("modal-on-load", d), "modal-on-load must fire on a painted overlay");
+    assert.ok(d.duplicateSections >= 1, "two identical sections must still be caught: " + d.duplicateSections);
+    assert.ok(fires("duplicate-sections", d), "duplicate-sections must fire on repeated content");
+    assert.ok(d.maxLineEm > 32, "a 100em prose block must still be caught: " + d.maxLineEm);
+    assert.ok(fires("long-lines", d), "long-lines must fire on a wide prose block");
+    assert.equal(d.longFormDocument, false, "three content units is a landing page, not a document");
+    assert.ok(fires("vertical-runaway", d), "vertical-runaway must fire on a runaway landing page");
+
+    await page.close();
+  } finally { await browser.close(); }
+});

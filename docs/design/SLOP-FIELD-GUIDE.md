@@ -1,14 +1,16 @@
 <!--
-  VENDORED — do not edit by hand. Upstream: "DESIGN-SLOP & LAYOUT-HALLUCINATION
-  FIELD GUIDE — Dr Non Arkara's edition", v2026.12-non.3, 3 Dec 2026.
-  Kept byte-for-byte as its author wrote it; the binding this repo needs lives
-  in docs/design/SLOP-BINDING.md, which binds the guide to STYLE.md and MSH.md.
+  THE GUIDE — "DESIGN-SLOP & LAYOUT-HALLUCINATION FIELD GUIDE, Dr Non Arkara's
+  edition". This file is the canonical copy: the upstream draft lives outside
+  the repository, and every change here is a change to the law, so it carries
+  the version line in section 16 and is changed with the reasons recorded there.
+  The binding this repo needs lives in docs/design/SLOP-BINDING.md, which binds
+  the guide to STYLE.md and MSH.md.
   Precedence: human task > repo STYLE.md > repo MSH.md > this guide > framework
   defaults. Credits and provenance are in section 16 of the guide.
 -->
 
 # DESIGN-SLOP & LAYOUT-HALLUCINATION FIELD GUIDE — Dr Non Arkara's edition
-id: design-slop-field-guide · version: 2026.12-non.3 · 3 Dec 2026 (Asia/Tokyo) · status: DRAFT for Non's approval
+id: design-slop-field-guide · version: 2026.12-non.4 · 5 Dec 2026 (Asia/Tokyo) · status: DRAFT for Non's approval
 Edition owner: **Dr Non Arkara** · https://www.linkedin.com/in/drnon/ · canonical copy: `Nonarkara/Non-Slop`
 Self-contained. Hand this one file to any agent that builds or reviews web UI.
 Based on the 2026.12 guide written by another agent (kept: every pattern ID, the evidence rule, the render-first loop), reconciled with Non's standing law (`MSH.md`, `ANTI-SPATIAL-HALLUCINATION.md`, `AGENTS.md`) in non.1, extended in non.2 (resolutions, runbooks, algorithms, checker, form/data-viz/print families), and in non.3 integrating the eight Romney specimens and rebranded as Dr Non Arkara's edition. Where they conflict, **Non's law wins** (§1).
@@ -20,11 +22,12 @@ What this is for. Detect, prove and fix two failures of machine-made UI: geometr
 ## 0. Drop-in agent block (copy into `AGENTS.md` / `CLAUDE.md` / `.cursor/rules/slop.mdc`)
 
 ```html
-<!-- slop-field-guide:v3 -->
+<!-- slop-field-guide:v4 -->
 ## Design slop & layout hallucination (Non's law)
 Edition: Dr Non Arkara's edition · linkedin.com/in/drnon · canonical Nonarkara/Non-Slop.
-Full guide: docs/design/SLOP-FIELD-GUIDE.md. Read before any UI work or review.
-Precedence: human task & contrast > repo STYLE.md > Non-Slop MSH.md / ANTI-SPATIAL-HALLUCINATION.md > this guide > framework defaults.
+Full guide: `docs/design/SLOP-FIELD-GUIDE.md`. Binding: `docs/design/SLOP-BINDING.md`.
+Read both before any UI work or review.
+Precedence: human task & contrast > repo STYLE.md > repo MSH.md / ANTI-SPATIAL-HALLUCINATION.md > this guide > framework defaults.
 Slop = a default nobody chose. Style = a choice somebody made. Never strip Non's voice, humour, colour or signature.
 Three "spatial hallucinations": layout MSH (unjustified space), geometry faults (overflow/occlusion), map MSH (invented lat/lng). Never mix.
 1. Render it. Geometry is never judged from source. Capture 320, 390, 768, 1024, 1440 (+1920 --wide).
@@ -35,12 +38,12 @@ Three "spatial hallucinations": layout MSH (unjustified space), geometry faults 
 6. Eight giveaways banned unless STYLE.md names them (NG-01…08, Romney specimens §6.2). Banned faces: NG-05. House: Jost/Josefin Sans/League Spartan; Thai Prompt/Kanit.
 7. Subtract before add: ≤15 boxes, ≤3 shadows, one radius system, ≤5 pills, ≤8 type sizes, no emoji icons, no decorative gradient/glass, no first-load modal.
 8. Thai/Chinese first-class: lang per block, Thai line-height ≥1.5, no tracking/italics on Thai/CJK, grapheme-safe truncation, ~1.5× English length for Thai.
-9. Run `node tools/slop-check.mjs <url> [--map] [--wide] [--shots]` locally (free; never spends Actions minutes). Reference build: Appendix A; validate with Appendix B.
+9. Run `non-slop scan .` and `non-slop render <url>` locally (free; never spends Actions minutes). Validate with `non-slop geometry` against a failing mutation.
 10. Builder ≠ auditor. Different agent (msh-auditor) reports Verdict PASS/REVISE/BLOCK, auditor, URL, widths, langs, findings, kept-on-purpose, unverified.
 11. Never invent data/proof, rename product, reorder sections, or "fix" by deleting earned content. Handwriting credited "Dr Non's own handwriting".
 12. No scores, quotas or AI-likeness percentages. Evidence + independent reviewer decide. Repairs follow runbooks (§17); measurements follow §18.
 13. Resolutions O16–O23: hit-area ≠ visual box; script faces don't count toward ≤2 families; data cells aren't boxes; consent = slim band; shipped-locale stress = real (S1).
-<!-- /slop-field-guide:v3 -->
+<!-- /slop-field-guide:v4 -->
 ```
 (Block is 21 lines. Markers let a script find and upgrade it; same convention as Non-Slop's `decision-geometry:v1`.)
 
@@ -53,7 +56,7 @@ Order of authority: human task & contrast → repo `STYLE.md` (named choices are
 | # | Original guide said | Non's law | Resolution & reason |
 |---|---|---|---|
 | O1 | Break skeleton: delete ≥1 slot, reorder ≥1; "one weird thing" | Never change section order or invent features; style is deliberate, not quota-driven | Dropped as quotas. Replaced by template test (competitor's name still fits → Signature missing) and the product's stated Signature in STYLE.md. A forced weird thing is itself a template move. |
-| O2 | Score /100, ship ≥85; default-token ratio <0.4 | No AI-likeness percentage; no universal quota/score | Scores advisory only, never a gate. Verdict PASS/REVISE/BLOCK from S0–S3 + independent auditor. |
+| O2 | Score /100, ship ≥85; default-token ratio <0.4 | No AI-likeness percentage; no universal quota/score | A percentage is out. The shipped scanner keeps a **points screen** — P0 counts 3, P1 counts 2, P2 counts 1, each rule once — and it is a screen, not a verdict: ≥8 points is SLOP, 3–7 is REVIEW, and the ship verdict (PASS/REVISE/BLOCK) comes from the severity of the findings plus an independent auditor, never from the total. A repo that adopts the scanner gates on it only through a baseline of findings it has already seen (`--baseline`), so pre-existing findings report without blocking. |
 | O3 | 2–4 radii, ≤3 shadows, ≤12 spacing "healthy" | One radius system (or none), ≤3 shadows, ≤15 boxes, ≤5 pills, ≤8 type sizes | Non's caps are hard limits. Spacing/colour counts are signals with per-product baseline (§7). |
 | O4 | Hero min-height:100svh; flex-column body | No void >⅓ first screen; map-first owns viewport | Removed from baseline CSS. Full-height shell for sites; app/map shells use own grid (§11). |
 | O5 | Bento/hero/pill fine when "genuine" | Eight giveaways banned by default; allowed only if STYLE.md names them | Giveaways first-class NG-01…08 with STYLE.md escape hatch; specimens in §6.2. |
@@ -138,7 +141,7 @@ Heuristic: audit hardest wherever the model had to **guess a number** or **compl
 | ID | Fault | Tell | Detect | Fix | Sev |
 |---|---|---|---|---|---|
 | SP-01 | Horizontal bleed | sideways scroll; content cut at right edge | R: scrollWidth−clientWidth>2, then walk offenders (box beyond edge **or text spilling out of its box**, §18.1); S: `rg 'w-screen\|100vw\|-ml-\|-mr-'` | width:100% not 100vw; minmax(0,1fr); min-width:0 on flex children; overflow-wrap:anywhere on user text; clip decorative absolutes at their section. overflow-x:clip on body is a guard, not a fix. **Fixed-position offenders escape body clip — fix at source** [+] | S0 |
-| SP-02 | Vertical runaway | 15–40 viewports tall; every section min-h-screen; sliver scrollbar | R: scrollHeight/innerHeight at 1440×900 and 390×844; count min-h-screen\|h-screen; rows >50 unpaginated | one full-viewport moment max; height follows content; paginate/virtualise; merge restating sections via RB-08 (never delete facts). Thresholds [~ per O12]: marketing >10 S1, >20 S0; sections >12 flag; dashboards/maps exempt | S1→S0 |
+| SP-02 | Vertical runaway | 15–40 viewports tall; every section min-h-screen; sliver scrollbar | R: scrollHeight/innerHeight at 1440×900 and 390×844; count min-h-screen\|h-screen; rows >50 unpaginated. **A document is not a runaway landing page**: a page with ≥20 content units (headings whose block carries real text) is long-form and is exempt; dashboards and maps are exempt | one full-viewport moment max; height follows content; paginate/virtualise; merge restating sections via RB-08 (never delete facts). Thresholds [~ per O12]: marketing >10 S1, >20 S0; sections >12 flag; dashboards/maps/long-form exempt | S1→S0 |
 | SP-03 | Section duplication / loop | reworded identical feature grids; duplicate React keys | R: **character 3-gram containment** (§18.7), not words, so Thai/CJK work; >0.8 candidate; >0.9 & substantial → S0. Substantial [~]: ≥180 whitespace-words (spaced scripts) **or ≥350 chars (Thai/CJK)** — "200 words" is meaningless without spaces | dedupe; every section answers a question no other answers | S0/S1 |
 | SP-04 | Collision & occlusion | fixed header covers #anchor headings; sticky stacks; chat widget on CTA | R: after scrollIntoView on each [id], elementFromPoint at heading centre must hit it; interactive centres + inset corners must hit themselves (§18.2; skip points clipped by a scroll container) | scroll-padding-top + scroll-margin-top; reserve space for fixed bars; one sticky owner per edge | S0 if interactive covered |
 | SP-05 | z-index inflation | z-[9999], modal under navbar | S: `rg 'z-\[\|z-index:\s*\d{3,}'`; R: distinct values excluding vendor widgets (Leaflet/MapLibre panes 200–1000) | token scale 10/100/1000/1100/1200; portals | S1 |
@@ -350,7 +353,7 @@ HARD = Non's law, fails review · PROPOSED = starting budget, measure and adjust
 | Type step title:body | ≥1.5× | HARD (Non) |
 | Touch targets | <24px fail; ≥44px primary touch (effective hit, O16) | HARD / HARD (Non) |
 | Input font-size on mobile | ≥16px on focusable fields (FM-01) [+] | HARD |
-| Page height ÷ viewport @1440×900 & 390×844 (marketing) | 4–8 normal · >10 S1 · >20 S0; compact-first (MSH-05) is the law, ratio is evidence [+] | PROPOSED |
+| Page height ÷ viewport @1440×900 & 390×844 (marketing) | 4–8 normal · >10 S1 · >20 S0; compact-first (MSH-05) is the law, ratio is evidence [+] — **long-form documents are exempt**: ≥20 content units means a document, not a landing page | PROPOSED |
 | z-index distinct values (own code) | ≤6; none ≥1000 outside scale | PROPOSED |
 | Distinct spacing values | ≲12 coherent page, >20 look (computed styles resolve clamp/%/auto/negatives → counts run high; compare product baseline) | SIGNAL |
 | Font families | ≤2 Latin voice; script-coverage faces excluded (O22) [+] | HARD (families) |
@@ -373,7 +376,7 @@ Non's public frontends ship English, Thai and Chinese (Simplified unless stated)
 | TH-02 | Thai body line-height ≥1.5 (headings ≥1.3); stacked vowels/tone marks clip at ~1.2 under overflow:hidden. Checker: body <1.5 → S1; any Thai <1.3 → clip-risk S1; 1.3–1.5 body → S1 (law) [~ clarified] | R: Thai text nodes computed line-height/font-size |
 | TH-03 | No letter-spacing, no synthetic italic, no text-transform on Thai/CJK; faux-bold only if family ships bold | S: tracking on Thai blocks; R: computed |
 | TH-04 | Thai/CJK no spaces: overflow-wrap:anywhere on user/data strings; never word-break:keep-all on Thai; text-wrap:balance fine on headings; no justify without text-justify:inter-character | R: stress string (§10.3) |
-| TH-05 | Face: Thai Prompt or Kanit (non-looped, house); coverage fallbacks so nothing is tofu: "Prompt","Kanit","Noto Sans Thai","Thonburi","Leelawadee UI",sans-serif. Load Thai subset (unicode-range); font-display:swap with metric-matched fallback (size-adjust) so swap doesn't shift | R: **CDP CSS.getPlatformFontsForNode on Thai nodes (§18.9)** — computed stack ≠ rendered face; network: Thai subset fetched |
+| TH-05 | Face: Thai Prompt or Kanit (non-looped, house); coverage fallbacks so nothing is tofu: "Prompt","Kanit","IBM Plex Sans Thai","Noto Sans Thai","Thonburi","Leelawadee UI",sans-serif. Load Thai subset (unicode-range); font-display:swap with metric-matched fallback (size-adjust) so swap doesn't shift. A Thai face is coverage, not voice: it never counts against the ≤2 Latin-family cap (O22), and a Thai page set in a Thai face is not a default-font page | R: **CDP CSS.getPlatformFontsForNode on Thai nodes (§18.9)** — computed stack ≠ rendered face; network: Thai subset fetched |
 | TH-06 | Buddhist-era vs Gregorian consistent: Thai UI B.E. (2569), English C.E. (2026); never mix in one string; times carry zone (Bangkok vs Tokyo) | V; S: formatter locale/calendar |
 | TH-07 [+] | Grapheme-safe truncation: never slice a Thai tone cluster. Use Intl.Segmenter('th',{granularity:'grapheme'}) for ellipsis/line-clamp fallbacks; CSS line-clamp is safe, JS .slice(0,n) is not | S: `rg '\.slice\(0,'` near Thai text; R: stress |
 | TH-08 [+] | Thai input affordances: autocapitalize=off, spellcheck=false where red squiggles misfire, inputmode per FM-03; never force uppercase on Thai | S |
@@ -428,13 +431,17 @@ rg -n '@page|break-inside|orphans|widows|beforeprint'                           
 Hits are candidates: read STYLE.md, then decide. z-50/rounded-* alone are not findings.
 
 ### 10.2 Local runtime checker (free; no GitHub Actions)
-`tools/slop-check.mjs` — **reference build shipped in Appendix A [+]**. Spec: §18 algorithms; validate with Appendix B fixture before trusting. It measures per viewport: overflow + offenders (clip-filtered + text spill), occlusion, effective tap hits, chrome edge-band union, visible map share, logo boxing, box-fit, void occupancy, Thai lang/line-height/spacing/italic + rendered platform fonts, font/radius/shadow/box/pill/type census, dup 3-gram, 4xx classification, scroll sweep, reduced-motion/viewport meta, advisory normalized default-token ratio. Emits evidence, not a score. ADVISORY lines never gate. Complements, not replaces, Non-Slop scan/render and Palette slop-lint/spatial-audit.
+**The shipped instruments.** `non-slop render <url>` runs the rendered lane; `non-slop scan <dir>` runs the static lane; `non-slop geometry <contract.json> <captures.json>` enforces declared task budgets against real captures. They need Playwright and nothing else, they never spend Actions minutes, and they are the tools this system actually runs.
+
+**Appendix A is a reference implementation, not the tool.** It is written to be read and checked against the Appendix B fixture, and it was never executed against a live product. If you port it into your own repo, validate it with that fixture before trusting a line of it.
+
+The rendered lane measures per viewport: overflow + offenders (clip-filtered + text spill), occlusion, effective tap hits, chrome edge-band union, visible map share, logo boxing, box-fit, void occupancy, Thai lang/line-height/spacing/italic + rendered platform fonts, a per-script font/radius/shadow/box/pill/type census, dup 3-gram, 4xx classification, scroll sweep, reduced-motion/viewport meta, advisory normalized default-token ratio. It emits evidence, not a score of the product: advisory lines never gate. Complements, not replaces, Non-Slop scan/render and Palette slop-lint/spatial-audit.
 ```bash
 npm i -D playwright-core   # or playwright (then npx playwright install chromium)
-CHROME_PATH=/usr/bin/google-chrome PW_MODULE=$(pwd)/node_modules/playwright-core/index.mjs \
-  node tools/slop-check.mjs https://flood.nonarkara.org --map --wide --shots --out ./slop-out
-# Per locale (O21): run once per shipped locale URL; report lists langs checked.
+node bin/non-slop.mjs render https://flood.nonarkara.org --out ./slop-out
+node bin/non-slop.mjs scan . --style=STYLE.md --baseline=findings-known.json
 ```
+**Per locale (O21).** Run once per shipped locale **URL**; the report lists the languages it checked. A product that switches language *in the page* — one URL, three languages — has no locale URLs: switch the language control before you measure, and say in the report which language each measurement came from. The shipped renderer has no language flag, so this step is driven by your own script.
 Read-only by default: no clicks, no mutations. `--stress` mutates the in-page DOM only (never the server) and tags synthetic hits S2. Exit codes: 2=S0 present, 1=S1 present, 0=clean — a finding signal, not a score.
 
 ### 10.3 Content-state stress battery
@@ -446,6 +453,7 @@ document.querySelectorAll('h1,h2,h3,p,button,a,td,li,span').forEach(el=>{ if(!el
 // 3) Scale: clone rows/cards ×100 → pagination/virtualisation, page height
 // 4) Missing media: point every img.src at a 404 → fallback + reserved size
 // 5) Locale: load each shipped locale URL (th/en/zh-Hans), re-measure bars/tabs (LN-01). Shipped-locale hits = S1 (O21).
+//    A product that switches language in the page has no locale URLs: switch the language control, then measure.
 // 6) [+] Grapheme: truncate Thai via .slice(0,n) vs Intl.Segmenter → tone-cluster cut (TH-07)
 ```
 Synthetic stress failures S2 until real content reproduces; shipped-locale S1. Also: open every menu/modal at 390 (Escape + focus return, AX-10); tab through page (AX-03); click every CTA (SP-13); print preview A4/A5 (PR).
@@ -533,6 +541,8 @@ No waiver without owner + reason + STYLE.md anchor (or explicit owner override) 
 ### 13.5 Preservation diff [+] (MSH-10 made checkable)
 Before repair: extract inventory = normalized heading texts + product-specific fact strings (numbers with units, names, dates) + feature/CTA labels + section order. After repair: assert (a) no heading/fact/feature removed, (b) section order unchanged, (c) any moved detail still reachable (disclosure expand, link, or page). Diff output saved in packet. A repair that fails this is MSH-10 S1 regardless of how much better it looks.
 
+**No instrument ships with this rule.** The inventory is extracted by hand or by a script the product writes; the shipped scanner does not produce it and does not check it. Treat this step as the reviewer's, and say in the report which inventory was compared. A repo that wants it automated writes its own extractor and keeps it in the packet.
+
 ---
 
 ## 14. CHECKLISTS
@@ -547,6 +557,7 @@ Pre-ship: zero S0 · S1 fixed or waived in writing · independent auditor named 
 
 ## 15. CALIBRATION — WHEN NOT TO FLAG
 - Internal tools/prototypes: framework defaults fine; geometry rules still apply fully.
+- **What is painted is what exists.** A closed overlay (opacity 0, hidden, display none) is not a wall on load, however large its box; a micro-label is not a reading measure (a 10px tracked line is 100em wide and still one line); a panel nested inside its chapter is structure, not repeated content; a document is not a runaway landing page. The instruments implement all four, because each was measured on a real page and produced a false verdict.
 - Brand purple ≠ AI purple; gradients/glass/dark flagged only as default fingerprints with no job.
 - Product grids repeat by design (SP-03 is content similarity, not card count). Docs/catalogs/long-form legitimately long. **Specimen sheets (like the Romney poster) repeat structure to teach; the cards are heterogeneous examples, not a stat-row.** [+]
 - Map markers overlapping/small are informational (MP-04/05) — still offer list route.
@@ -560,6 +571,15 @@ Pre-ship: zero S0 · S1 fixed or waived in writing · independent auditor named 
 
 ## 16. PROVENANCE & CHANGES
 Original: "DESIGN-SLOP & SPATIAL-HALLUCINATION FIELD GUIDE" v2026.12, authored by another agent for Non (590 lines). non.1: restructured, de-duplicated, reconciled with Non-Slop MSH.md / ANTI-SPATIAL-HALLUCINATION.md / AGENTS.md; added MSH/CH/LG/MP/TH/ZH/LN/HW/NG patterns and a tested local checker. non.2: resolutions O16–O23; families FM/DV/PR; CP-10/11, AX-09/10, MP-10, TH-07/08, ZH-03, LN-06; runbooks RB-01…10 (§17); measurement algorithms (§18); reference checker (Appendix A) and self-test fixture (Appendix B); evidence packet, waiver/allowlist schemas, auditor independence, preservation diff (§13). **non.3 (this edition) [+]:** rebranded as **Dr Non Arkara's edition** (https://www.linkedin.com/in/drnon/); integrated the eight Romney specimens with exact source names, per-card credits, and visual reference descriptions (§6.2); added specimen-match technique, the poster-as-calibration case (§15), named-reference palette entry (§9.7), and ✗/✕ to the marks allowlist (§9.5, §10.1).
+
+**non.4 [+] — an audit of the guide against a real product (5 December 2026).** Every change below was measured, not argued. The reader at `dao.nonarkara.org` (81 chapters, three languages) was scanned and rendered with the shipped instruments; four rules reported defects that were not there, and each fix was proved on a fixture that still carries the defect (§10.2, Appendix B).
+- §0 rule 9 pointed at `tools/slop-check.mjs`, a file this system does not ship, while the repository's own agent block already named the real commands. The block now names `non-slop scan` / `non-slop render`, and the marker moves to `slop-field-guide:v4`.
+- §10.2 now says what is shipped and what Appendix A is: a reference implementation, never executed against a live product. The per-locale rule now covers the product that switches language in the page rather than by URL.
+- O2 now reconciles the scanner's points screen with the no-percentages law, and says how a repo adopts it without gating on findings it has already seen.
+- SP-02 and the page-height budget exempt long-form documents (≥20 content units). A 594-screen book is not a runaway landing page.
+- SP-03 no longer compares a section with the section that contains it, and no longer compares hidden sections. TH-05 adds IBM Plex Sans Thai to the house Thai stack, and a Thai face is explicitly coverage rather than voice.
+- §15 records the four calibration cases the instruments now implement: a closed overlay is not a wall, a micro-label is not a measure, a nested panel is not repeated content, a document is not a runaway page.
+- §13.5 says plainly that the preservation diff has no shipped instrument: it is the reviewer's step until the product writes its own extractor.
 Credits: eight giveaways and specimens, **Mitchell Romney** ("Ban these before AI designs your site", Senior Product Engineer and AI teacher, LinkedIn 2026) and the designers he cites — Johannes Nagl (NG-01), Phil Whitehouse & Austin Ballard (NG-02), Austin Ballard (NG-03), sadeeqah S. (NG-04, NG-05), Bryce Galbraith (NG-06); NG-07/NG-08 carry no individual credit in the source. unslop methods, Damir Sokolovsky (CC BY 4.0, heydamir/unslop). MSH, glance path, kinetic grids, MoMA: **Dr Non Arkaraprasertkul** (Dr Non Arkara, https://www.linkedin.com/in/drnon/). Change this file when a rule goes out of date; bump version line and slop-field-guide:vN marker so scripts re-sync.
 
 ---
