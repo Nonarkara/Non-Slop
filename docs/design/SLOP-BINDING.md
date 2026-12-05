@@ -6,7 +6,7 @@ writes its own binding next to its own `STYLE.md` and its own instruments; this 
 is the shape of that binding and the shared rules.
 
 **The guide:** `docs/design/SLOP-FIELD-GUIDE.md` — "DESIGN-SLOP & LAYOUT-HALLUCINATION
-FIELD GUIDE, Dr Non Arkara's edition", v2026.12-non.4, 5 December 2026. This repository
+FIELD GUIDE, Dr Non Arkara's edition", v2026.12-non.5, 5 December 2026. This repository
 holds the canonical copy: the upstream draft lives outside it, and a change here is a
 change to the law. Change it with the reason recorded in the guide's section 16 and the
 version line bumped.
@@ -52,8 +52,16 @@ same thing two ways, and names the nine families that had no instrument at all.
    builder may not sign the verdict. If only one agent is available, the verdict is
    BLOCK until a second pass exists.
 
-8. **No scores.** PASS / REVISE / BLOCK from evidence. Never a percentage, never a
-   quota, never an "AI-likeness" number (guide O2).
+8. **No scores in the verdict.** PASS / REVISE / BLOCK come from evidence. Never a
+   percentage, never a quota, never an "AI-likeness" number (guide O2). The scanner's
+   own `points N` line is a *screen*, not a verdict: it counts findings so a reader
+   can see the shape of a report, and it never decides PASS / REVISE / BLOCK on its
+   own. A report that quotes only the points has quoted nothing.
+
+9. **Severity vocabulary.** The guide writes S0/S1/S2/S3; the instruments report
+   P0/P1/P2. The mapping is fixed and total: **S0 = P0 · S1 = P1 · S2 = P2 · S3 =
+   advisory, unscored.** Exit codes are the CLI's, not the ladder's: `0` clean,
+   `2` findings at or above the gate level, `1` the tool could not run.
 
 ## The instruments this repo ships
 
@@ -67,6 +75,6 @@ same thing two ways, and names the nine families that had no instrument at all.
 ## Provenance
 
 Guide: "DESIGN-SLOP & LAYOUT-HALLUCINATION FIELD GUIDE — Dr Non Arkara's edition",
-v2026.12-non.4, 5 December 2026. Credits, the eight Romney specimens and their
+v2026.12-non.5, 5 December 2026. Credits, the eight Romney specimens and their
 designers, Damir Sokolovsky's unslop methods, and Dr Non Arkaraprasertkul's MSH,
 glance path and kinetic grids are in section 16 of the guide.

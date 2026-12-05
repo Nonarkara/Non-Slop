@@ -317,13 +317,15 @@ Three statuses, and the difference decides whether a number **fails** a build or
 | Distinct spacing values | ≤12 | >20 → SP-18 | `spacing-entropy` | SIGNAL — computed styles resolve `clamp`/`%`/`auto`, so counts run high; compare a product baseline |
 | Distinct radii | 2–4 | >6, or one value everywhere → ST-04 | `radius-soup`, `rounded-same` | HARD |
 | Distinct shadows | ≤3 | >5, or 1 everywhere → ST-04 | `shadow-everything` | HARD |
-| Font families | 1–2 (3 max) | >3, or starter-pack-only → ST-05 | `default-font`, `type-chaos` | HARD |
-| Distinct z-index values | ≤6 | >6, or one ≥1000 off the scale → SP-05 | `z-index-guess` | PROPOSED — vendor panes (Leaflet/MapLibre 200–1000) are excluded |
-| Default-token share of painted colour | <0.4 | >0.6 → ST-09 | `default-token-share` | SIGNAL — exact hex only; `oklch`/`lab` are not counted |
+| Font families | ≤2 (script-coverage faces excluded) | >2, or starter-pack-only → ST-05 | `default-font`, `type-chaos` | HARD |
+| Distinct z-index values | ≤6 | >6, or anything above the house scale (top 1200) → SP-05 | `z-index-guess` | PROPOSED — vendor panes (Leaflet/MapLibre 200–1000) are excluded |
+| Default-token share of painted colour | ≤0.2 usual | >0.6 → ST-09 | `default-token-share` | SIGNAL — exact hex only; `oklch`/`lab` are not counted |
 | Section container widths | 1 (plus one deliberate wide) | >2 → SP-09 | `container-drift` | HARD |
 | Page height ÷ viewport | 4–8 on marketing | >10 → S1 · >20 → S0 | `vertical-runaway`, `vertical-runaway-severe` | PROPOSED — dashboards and maps are exempt |
-| Prose measure | 45–75ch | >90ch | `long-lines` | HARD |
+| Prose measure | ~60–70ch (≤75ch hard) | >90ch | `long-lines` | HARD |
 | CLS / LCP / INP | ≤0.1 / ≤2.5s / ≤200ms | above | measured, not gated | PROPOSED |
+
+**This table is the quick view. The field guide's §7 is authoritative** — where the two ever disagree, §7 wins and this table is the one to fix.
 
 ## 11. Static grep battery
 

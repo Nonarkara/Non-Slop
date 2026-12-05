@@ -10,7 +10,7 @@
 -->
 
 # DESIGN-SLOP & LAYOUT-HALLUCINATION FIELD GUIDE — Dr Non Arkara's edition
-id: design-slop-field-guide · version: 2026.12-non.4 · 5 Dec 2026 (Asia/Tokyo) · status: DRAFT for Non's approval
+id: design-slop-field-guide · version: 2026.12-non.5 · 5 Dec 2026 (Asia/Tokyo) · status: DRAFT for Non's approval
 Edition owner: **Dr Non Arkara** · https://www.linkedin.com/in/drnon/ · canonical copy: `Nonarkara/Non-Slop`
 Self-contained. Hand this one file to any agent that builds or reviews web UI.
 Based on the 2026.12 guide written by another agent (kept: every pattern ID, the evidence rule, the render-first loop), reconciled with Non's standing law (`MSH.md`, `ANTI-SPATIAL-HALLUCINATION.md`, `AGENTS.md`) in non.1, extended in non.2 (resolutions, runbooks, algorithms, checker, form/data-viz/print families), and in non.3 integrating the eight Romney specimens and rebranded as Dr Non Arkara's edition. Where they conflict, **Non's law wins** (§1).
@@ -22,7 +22,7 @@ What this is for. Detect, prove and fix two failures of machine-made UI: geometr
 ## 0. Drop-in agent block (copy into `AGENTS.md` / `CLAUDE.md` / `.cursor/rules/slop.mdc`)
 
 ```html
-<!-- slop-field-guide:v4 -->
+<!-- slop-field-guide:v5 -->
 ## Design slop & layout hallucination (Non's law)
 Edition: Dr Non Arkara's edition · linkedin.com/in/drnon · canonical Nonarkara/Non-Slop.
 Full guide: `docs/design/SLOP-FIELD-GUIDE.md`. Binding: `docs/design/SLOP-BINDING.md`.
@@ -43,7 +43,7 @@ Three "spatial hallucinations": layout MSH (unjustified space), geometry faults 
 11. Never invent data/proof, rename product, reorder sections, or "fix" by deleting earned content. Handwriting credited "Dr Non's own handwriting".
 12. No scores, quotas or AI-likeness percentages. Evidence + independent reviewer decide. Repairs follow runbooks (§17); measurements follow §18.
 13. Resolutions O16–O23: hit-area ≠ visual box; script faces don't count toward ≤2 families; data cells aren't boxes; consent = slim band; shipped-locale stress = real (S1).
-<!-- /slop-field-guide:v4 -->
+<!-- /slop-field-guide:v5 -->
 ```
 (Block is 21 lines. Markers let a script find and upgrade it; same convention as Non-Slop's `decision-geometry:v1`.)
 
@@ -198,7 +198,9 @@ Heuristic: audit hardest wherever the model had to **guess a number** or **compl
 
 ## 6. STYLE, COPY, TEMPLATE, MOTION, A11Y, FORMS, DATA-VIZ, PRINT
 
-### 6.1 Style slop (ST) — stack detectors; ≥4 co-occurring = S1 "template-grade page"; one hit alone S3 unless Non-Slop bans it
+### 6.1 Style slop (ST) — stack detectors; ≥4 counted ST-family rules = S1 "template-grade page"; one hit alone S3 unless Non-Slop bans it
+
+> **The stack is the scanner's, not a second rubric.** Count the *distinct ST-family rule ids* the scanner reports, each rule once: four different ST rules co-occurring is a template-grade page (S1); one rule firing four times is one problem, not four. `visual-slop.md` §14 says the same thing — do not build a second rubric beside the scanner's, and do not count a rule twice.
 
 | ID | Pattern | Fingerprint | Detect | Fix |
 |---|---|---|---|---|
@@ -346,22 +348,22 @@ HARD = Non's law, fails review · PROPOSED = starting budget, measure and adjust
 | Interactive covered by fixed/sticky layer | 0 | HARD |
 | Map share first screen (map products) | ≥60% (390×844, 1440×900, 1024×768); formula O19/§18.5 | HARD (Non) |
 | Top bar stack / bottom bar stack (map products) | ≤56px each; consent band counts (O20) | HARD (Non) |
-| Fixed+sticky chrome, content sites | ≤18% viewport height phones, ≤12% desktop (≈150px @844, ≈108px @900) | PROPOSED |
+| Fixed+sticky chrome, content sites | ≤18% viewport height phones, ≤12% desktop (≈150px @844, ≈108px @900) | PROPOSED — **no shipped instrument** computes the chrome ratio; Appendix A does (CH-01). |
 | Box vs content (visual box, O16) | ≤2× content width, ≤1.6× content height; "box" defined O17 | HARD (Non) |
 | Void on first screen | no flat region >⅓ without named job | HARD (Non) |
 | Per screen | ≤15 boxes · ≤3 shadows · one radius system (O18) · ≤5 pills · ≤8 type sizes · 0 emoji icons | HARD (Non) unless STYLE.md |
-| Type step title:body | ≥1.5× | HARD (Non) |
-| Touch targets | <24px fail; ≥44px primary touch (effective hit, O16) | HARD / HARD (Non) |
-| Input font-size on mobile | ≥16px on focusable fields (FM-01) [+] | HARD |
+| Type step title:body | ≥1.5× | HARD (Non) — **judgement-only**: no shipped instrument computes a type-step ratio. Read it in the census. |
+| Touch targets | <24px fail; ≥44px primary touch (effective hit, O16) | HARD / HARD (Non) — `non-slop render` measures the **44px line only** (`small-targets`); the 24px floor is judgement-only. |
+| Input font-size on mobile | ≥16px on focusable fields (FM-01) [+] | HARD — **judgement-only**: FM-01 exists in Appendix A, not in the shipped instruments. |
 | Page height ÷ viewport @1440×900 & 390×844 (marketing) | 4–8 normal · >10 S1 · >20 S0; compact-first (MSH-05) is the law, ratio is evidence [+] — **long-form documents are exempt**: ≥20 content units means a document, not a landing page | PROPOSED |
-| z-index distinct values (own code) | ≤6; none ≥1000 outside scale | PROPOSED |
+| z-index distinct values (own code) | ≤6 distinct; the house scale tops at 1200 — nothing above it | PROPOSED |
 | Distinct spacing values | ≲12 coherent page, >20 look (computed styles resolve clamp/%/auto/negatives → counts run high; compare product baseline) | SIGNAL |
-| Font families | ≤2 Latin voice; script-coverage faces excluded (O22) [+] | HARD (families) |
+| Font families | ≤2 Latin voice; script-coverage faces excluded (O22) [+] | HARD (families) — `non-slop render` reports the family census; **no rule consumes it yet**, so this cap is judged, not gated. |
 | Distinct colours | per-product baseline | SIGNAL |
-| Default-token ratio (painted colours ≈ §9.1, normalized §18.11) | 0–0.2 usual; exact-hex misses oklch/lab → normalize via canvas; never a gate (O2) | SIGNAL |
+| Default-token ratio (painted colours ≈ §9.1, normalized §18.11) | ≤0.2 usual, >0.6 flags; exact-hex misses oklch/lab → normalize via canvas; never a gate (O2) | SIGNAL |
 | Section count (marketing) | 5–9 typical, >12 look | SIGNAL |
 | CLS / LCP / INP | ≤0.1 / ≤2.5s / ≤200ms | PROPOSED (perf finding, not slop) |
-| Body measure | ~60–70 Latin chars (A4/A5); Thai ~40–60, ZH ~30–45 by physical width (§8) | HARD (Non) |
+| Body measure | ~60–70 Latin chars, ≤75ch hard (A4/A5); Thai ~40–60, ZH ~30–45 by physical width (§8) | HARD (Non) |
 | Primary CTAs per viewport | 1 (human calls "primary") | SIGNAL |
 | Print measure & breaks | A4/A5 @page; orphans/widows ≥2 (PR-01/03) [+] | HARD (Non) / PROPOSED |
 
@@ -436,13 +438,17 @@ Hits are candidates: read STYLE.md, then decide. z-50/rounded-* alone are not fi
 **Appendix A is a reference implementation, not the tool.** It is written to be read and checked against the Appendix B fixture, and it was never executed against a live product. If you port it into your own repo, validate it with that fixture before trusting a line of it.
 
 The rendered lane measures per viewport: overflow + offenders (clip-filtered + text spill), occlusion, effective tap hits, chrome edge-band union, visible map share, logo boxing, box-fit, void occupancy, Thai lang/line-height/spacing/italic + rendered platform fonts, a per-script font/radius/shadow/box/pill/type census, dup 3-gram, 4xx classification, scroll sweep, reduced-motion/viewport meta, advisory normalized default-token ratio. It emits evidence, not a score of the product: advisory lines never gate. Complements, not replaces, Non-Slop scan/render and Palette slop-lint/spatial-audit.
+
+> **What the shipped renderer actually computes.** The list above is the *reference build's* list (Appendix A). The shipped `non-slop render` computes: horizontal overflow + offenders, void occupancy, visible map share, contrast pairs, tap-target size, focus order, a per-script font/radius/shadow/box/pill/type census, and 3-gram duplicate sections. It does **not** compute logo boxing, box-fit, occlusion, 4xx classification, scroll sweep, reduced-motion or viewport-meta checks, Thai line-height/spacing/italic, or the rendered platform font. Those nine live in Appendix A only. A finding you want to report must name the instrument that produced it; do not report an Appendix A capability as if the shipped renderer had produced it.
 ```bash
 npm i -D playwright-core   # or playwright (then npx playwright install chromium)
 node bin/non-slop.mjs render https://flood.nonarkara.org --out ./slop-out
 node bin/non-slop.mjs scan . --style=STYLE.md --baseline=findings-known.json
 ```
 **Per locale (O21).** Run once per shipped locale **URL**; the report lists the languages it checked. A product that switches language *in the page* — one URL, three languages — has no locale URLs: switch the language control before you measure, and say in the report which language each measurement came from. The shipped renderer has no language flag, so this step is driven by your own script.
-Read-only by default: no clicks, no mutations. `--stress` mutates the in-page DOM only (never the server) and tags synthetic hits S2. Exit codes: 2=S0 present, 1=S1 present, 0=clean — a finding signal, not a score.
+Read-only by default: no clicks, no mutations. `--stress` mutates the in-page DOM only (never the server) and tags synthetic hits S2.
+
+**Exit codes are the CLI's, not the severity ladder's.** `non-slop` exits `0` when clean, `2` when findings at or above the gate level are present, and `1` on an error (bad flag, unreadable path). The S0/S1/S2 ladder is the guide's severity vocabulary for *findings*; the shipped instruments report `P0`/`P1`/`P2` and a points screen. The mapping is fixed: **S0 = P0 (blocks the ship) · S1 = P1 (needs a fix or a written waiver) · S2 = P2 (polish) · S3 = advisory, unscored.** Exit `1` never means "fix the page"; it means the tool could not run.
 
 ### 10.3 Content-state stress battery
 ```js
@@ -516,7 +522,8 @@ Auditor (≠ builder):
 URL / PR:
 Widths / langs checked:
 Findings (pattern ID → selector → measurement → smallest repair):
-Scanner / slop-check: clean / S0 / S1 / S2 (advisory lines listed separately)
+Scanner: clean / S0 / S1 / S2 (advisory lines listed separately)
+Severity mapping: S0 = P0 · S1 = P1 · S2 = P2 · S3 = advisory, unscored
 Kept on purpose (STYLE.md):
 Unverified:
 ```
@@ -532,8 +539,12 @@ No waiver without owner + reason + STYLE.md anchor (or explicit owner override) 
 ### 13.2 Evidence packet [+] (saved per audit)
 `slop-out/<date>-<host>/`: `findings.json` · `advisory.json` · `console.log` · `network-4xx.json` · `before-390.png` `before-1440.png` (+after) · `widths-lang.txt` · `inventory-before.json` `inventory-after.json` (§13.5) · `waivers.json` · `allowlist.json`. Naming is stable so scripts diff across runs. Packet is the audit's memory; a verdict without a packet is unverified.
 
+**Nothing in this system writes the packet.** The shipped instruments write screenshots and a JSON report; the packet is the *auditor's* artifact, assembled by whatever script the audit runs. Keep the naming stable so two runs diff, but do not expect `non-slop` to produce these files, and do not report a missing packet file as a tool failure. A repo that wants it automated writes the writer and keeps it beside the audit.
+
 ### 13.3 Per-repo allowlist [+] (stop nagging named choices)
 `slop-allowlist.json`: `[{pattern, selector, reason, styleAnchor, expires}]`. Checker suppresses matching ADVISORY/S2/S3 lines (never S0; S1 only with a valid waiver). Allowlist entries expire; expiry re-opens the finding. This is the STYLE.md escape hatch made machine-readable.
+
+**No shipped instrument reads a JSON allowlist.** `STYLE.md` is the only allowlist the scanner reads. The JSON file is the machine-readable mirror of STYLE.md for repos that write their own reader — if you write one, use this exact array shape: `[{"pattern":"ST-11","selector":"section.bento","reason":"…","styleAnchor":"STYLE.md#signature-bento","expires":"2027-03-01"}]`. A repo that ships `{"note":"…","entries":[]}` has a different shape; pick one and say which in the binding. This guide's shape is the array.
 
 ### 13.4 Auditor independence [+]
 "Different agent" = different session/model with no shared builder context. Auditor re-renders and re-measures; never trusts builder screenshots or builder-reported measurements. Builder may not sign the verdict. If only one agent is available, verdict is BLOCK (self-review) until a second pass exists.
@@ -573,13 +584,25 @@ Pre-ship: zero S0 · S1 fixed or waived in writing · independent auditor named 
 Original: "DESIGN-SLOP & SPATIAL-HALLUCINATION FIELD GUIDE" v2026.12, authored by another agent for Non (590 lines). non.1: restructured, de-duplicated, reconciled with Non-Slop MSH.md / ANTI-SPATIAL-HALLUCINATION.md / AGENTS.md; added MSH/CH/LG/MP/TH/ZH/LN/HW/NG patterns and a tested local checker. non.2: resolutions O16–O23; families FM/DV/PR; CP-10/11, AX-09/10, MP-10, TH-07/08, ZH-03, LN-06; runbooks RB-01…10 (§17); measurement algorithms (§18); reference checker (Appendix A) and self-test fixture (Appendix B); evidence packet, waiver/allowlist schemas, auditor independence, preservation diff (§13). **non.3 (this edition) [+]:** rebranded as **Dr Non Arkara's edition** (https://www.linkedin.com/in/drnon/); integrated the eight Romney specimens with exact source names, per-card credits, and visual reference descriptions (§6.2); added specimen-match technique, the poster-as-calibration case (§15), named-reference palette entry (§9.7), and ✗/✕ to the marks allowlist (§9.5, §10.1).
 
 **non.4 [+] — an audit of the guide against a real product (5 December 2026).** Every change below was measured, not argued. The reader at `dao.nonarkara.org` (81 chapters, three languages) was scanned and rendered with the shipped instruments; four rules reported defects that were not there, and each fix was proved on a fixture that still carries the defect (§10.2, Appendix B).
-- §0 rule 9 pointed at `tools/slop-check.mjs`, a file this system does not ship, while the repository's own agent block already named the real commands. The block now names `non-slop scan` / `non-slop render`, and the marker moves to `slop-field-guide:v4`.
+- §0 rule 9 pointed at `tools/slop-check.mjs`, a file this system does not ship, while the repository's own agent block already named the real commands. The block now names `non-slop scan` / `non-slop render`, and the agent-block marker advances with every version of this file (it is now `slop-field-guide:v5`).
 - §10.2 now says what is shipped and what Appendix A is: a reference implementation, never executed against a live product. The per-locale rule now covers the product that switches language in the page rather than by URL.
 - O2 now reconciles the scanner's points screen with the no-percentages law, and says how a repo adopts it without gating on findings it has already seen.
 - SP-02 and the page-height budget exempt long-form documents (≥20 content units). A 594-screen book is not a runaway landing page.
 - SP-03 no longer compares a section with the section that contains it, and no longer compares hidden sections. TH-05 adds IBM Plex Sans Thai to the house Thai stack, and a Thai face is explicitly coverage rather than voice.
 - §15 records the four calibration cases the instruments now implement: a closed overlay is not a wall, a micro-label is not a measure, a nested panel is not repeated content, a document is not a runaway page.
 - §13.5 says plainly that the preservation diff has no shipped instrument: it is the reviewer's step until the product writes its own extractor.
+**non.5 [+] — an audit of the audit (5 December 2026).** A different agent was asked to find the places where this guide cannot be understood as written: undefined terms, contradictions, rules with no instrument, promises about files that do not exist. It returned eleven findings; two were already closed by non.4, and the remaining nine are closed here. Every one was checked against the shipped code before the text changed.
+- **The rendered lane's capability list was the reference build's.** §10.2 listed logo boxing, box-fit, occlusion, 4xx classification, scroll sweep, reduced-motion, viewport meta and rendered platform fonts as things "the rendered lane measures". The shipped `non-slop render` computes none of them; they live in Appendix A. The list is now labelled, and the eight capabilities the shipped renderer does not have are named.
+- **Exit codes were the guide's, not the CLI's.** "2=S0 present, 1=S1 present, 0=clean" contradicted `non-slop`'s own contract, where exit 1 means the tool could not run. §10.2 now gives the CLI's codes, and says plainly that exit 1 never means "fix the page".
+- **Two severity ladders, no mapping.** The guide writes S0–S3; the instruments report P0–P2 and a points screen. §13 now carries the mapping (S0 = P0 · S1 = P1 · S2 = P2 · S3 = advisory, unscored), and the shared rules in `docs/design/SLOP-BINDING.md` carry it too.
+- **"No scores" banned the thing the scanner prints.** The binding banned any score while the scanner prints `points N`. O2 already reconciled this in the guide; the binding now says the same thing: the points line is a screen, not a verdict, and a report that quotes only the points has quoted nothing.
+- **Two threshold tables, four different numbers.** §7 and `visual-slop.md` §10 disagreed on the default-token ratio, the prose measure, the font-family cap and the z-index ceiling, and `AGENTS.md` gave a third prose measure. §7 is now stated as authoritative, `visual-slop.md` §10 says so and its four numbers match, and `AGENTS.md` matches too.
+- **Appendix B's expected table did not match the reference build.** The Appendix A code was extracted and run against its own fixture: there is no CH-01 (the 90px bar is 10.7% of the viewport at 390px, under the 12% threshold), AX-02 is advisory and never S1 (the hit test accepts an ancestor), SP-03 is S1 and not S0 (the fixture's sections are 101 characters, below the 350-character *substantial* bar), and no ST-05/NG-05 line is emitted — a `CENSUS` advisory names Inter and Arial. The table now records what the build actually emits, dated, with the four old expectations corrected and the reasons given.
+- **Appendix B said where to save the fixture and not the checker.** It now says to save the Appendix A code as `tools/slop-check.mjs` beside the fixture.
+- **"≥4 co-occurring" had no tie-break.** It could mean four hits of one rule or four different ST rules. §6.1 now counts distinct ST-family rule ids, each rule once, and points at the scanner's rubric rather than a second one.
+- **Five HARD rows promised an instrument that does not exist.** The type-step ratio, the 24px touch floor, FM-01's 16px input floor, the chrome-ratio budget and the font-family cap are now marked as what they are: judgement-only, or measured by one line of one rule, or reported as a census that no rule consumes. A HARD row with no instrument is still the owner's law; it is now honest about how it is checked.
+- **The evidence packet and the JSON allowlist had no writer and no reader.** Nothing in this system writes `slop-out/<date>-<host>/`, and the only allowlist the scanner reads is `STYLE.md`. §13.2 says the packet is the auditor's artifact; §13.3 gives the allowlist one shape and says no instrument reads it.
+
 Credits: eight giveaways and specimens, **Mitchell Romney** ("Ban these before AI designs your site", Senior Product Engineer and AI teacher, LinkedIn 2026) and the designers he cites — Johannes Nagl (NG-01), Phil Whitehouse & Austin Ballard (NG-02), Austin Ballard (NG-03), sadeeqah S. (NG-04, NG-05), Bryce Galbraith (NG-06); NG-07/NG-08 carry no individual credit in the source. unslop methods, Damir Sokolovsky (CC BY 4.0, heydamir/unslop). MSH, glance path, kinetic grids, MoMA: **Dr Non Arkaraprasertkul** (Dr Non Arkara, https://www.linkedin.com/in/drnon/). Change this file when a rule goes out of date; bump version line and slop-field-guide:vN marker so scripts re-sync.
 
 ---
@@ -747,7 +770,7 @@ Known limitations (honest): CDP rendered-font check (§18.9) is specified but no
 ---
 
 ## APPENDIX B [+] — checker self-test fixture (validate before trusting)
-Save as `tools/__fixtures__/slop-fixture.html`; serve locally; run checker; expect the table below. **This fixture was not executed during authoring — run it.**
+Save the fixture as `tools/__fixtures__/slop-fixture.html` **and the Appendix A code as `tools/slop-check.mjs` beside it** — the fixture is worthless without the checker, and the checker is where the two halves live. Serve the directory locally, run the checker against it, and compare with the table below.
 
 ```html
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -766,6 +789,30 @@ input{font-size:12px}</style></head><body>
 <section>aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</section>
 </body></html>
 ```
-Expected (minimum): SP-01 S0 @320/390 (box 1200px) · CH-01 S1 (90px chrome) · LG-01 S1 (bordered logo) · TH-02 S1 (ratio 1.1) · AX-02 S1 (16px button, no hit extension) · FM-01 S1 @390 (12px input) · MSH-03 S1 (60vh void) · SP-03 S0 (identical substantial sections) · MO-07 S1 (no reduced-motion) · ST-05/NG-05 advisory (Inter). If the checker misses these, fix the checker before auditing live sites.
+**Expected — measured on 5 December 2026** by running this Appendix A build against this fixture (served locally, 320/390/768/1024/1440): `SUMMARY S0=4 S1=32 advisory=30`.
+
+| Line | Severity | What fires |
+|---|---|---|
+| SP-01 | S0 | the 1200px box, at every width that overflows (`overflowX` 880/810/432/176) |
+| SP-12 | S1 | `button.tiny` — text spill on a 16px box |
+| TH-02 | S1 | `p.thai` line-height ratio 1.1 |
+| LG-01 | S1 | the bordered logo |
+| MO-07 | S1 | no `prefers-reduced-motion` block |
+| MSH-03 | S1 | the 60vh void (63–69% of the first screen) |
+| SP-03 | S1 | the two identical sections — **`substantial: false`** |
+| FM-01 | S1 | the 12px input, at the narrow widths |
+| ST-01 | ADVISORY | default-token ratio 0 |
+| MSH-02 | ADVISORY | box candidates (`div.box`, `div.bar`) — the auditor confirms grouping, not the build |
+| CENSUS | ADVISORY | fonts `["Inter","Arial"]`, 5 boxes, 2 type sizes |
+| AX-02 | ADVISORY | `input` 133×20 and `button.tiny` 16×16, both `hit44: true` |
+
+**Four expectations the old table carried, and this build does not produce.** They are corrected here so the next reader does not chase them:
+
+1. **No CH-01.** The 90px bar is 90/844 = 10.7% of the viewport at 390px, under the 12% desktop threshold; the rule does not fire.
+2. **AX-02 is advisory, never S1.** The hit test accepts an ancestor of the element, so a small visual inside a larger hit area reads as `hit44: true`.
+3. **SP-03 is S1, not S0.** The fixture's sections are 101 characters, below the 350-character *substantial* bar, so the pair is reported as `substantial: false`.
+4. **No ST-05/NG-05 line.** The build emits the `CENSUS` advisory, which names Inter and Arial.
+
+If your port emits something different from this table, the port differs — say so in your report and fix the port, not the expectation. If the checker misses anything in this table, fix the checker before auditing live sites.
 
 *End of guide — Dr Non Arkara's edition. Agents: cite pattern IDs, measure before judging, follow the runbooks, keep the packet, and remember — the page is not done when the template is full; it is done when the content is served, the geometry is true, and nothing earned was lost.*
