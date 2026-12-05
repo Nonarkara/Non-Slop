@@ -10,7 +10,7 @@
 -->
 
 # DESIGN-SLOP & LAYOUT-HALLUCINATION FIELD GUIDE — Dr Non Arkara's edition
-id: design-slop-field-guide · version: 2026.12-non.5 · 5 Dec 2026 (Asia/Tokyo) · status: DRAFT for Non's approval
+id: design-slop-field-guide · version: 2026.12-non.6 · 5 Dec 2026 (Asia/Tokyo) · status: DRAFT for Non's approval
 Edition owner: **Dr Non Arkara** · https://www.linkedin.com/in/drnon/ · canonical copy: `Nonarkara/Non-Slop`
 Self-contained. Hand this one file to any agent that builds or reviews web UI.
 Based on the 2026.12 guide written by another agent (kept: every pattern ID, the evidence rule, the render-first loop), reconciled with Non's standing law (`MSH.md`, `ANTI-SPATIAL-HALLUCINATION.md`, `AGENTS.md`) in non.1, extended in non.2 (resolutions, runbooks, algorithms, checker, form/data-viz/print families), and in non.3 integrating the eight Romney specimens and rebranded as Dr Non Arkara's edition. Where they conflict, **Non's law wins** (§1).
@@ -22,7 +22,7 @@ What this is for. Detect, prove and fix two failures of machine-made UI: geometr
 ## 0. Drop-in agent block (copy into `AGENTS.md` / `CLAUDE.md` / `.cursor/rules/slop.mdc`)
 
 ```html
-<!-- slop-field-guide:v5 -->
+<!-- slop-field-guide:v6 -->
 ## Design slop & layout hallucination (Non's law)
 Edition: Dr Non Arkara's edition · linkedin.com/in/drnon · canonical Nonarkara/Non-Slop.
 Full guide: `docs/design/SLOP-FIELD-GUIDE.md`. Binding: `docs/design/SLOP-BINDING.md`.
@@ -43,7 +43,7 @@ Three "spatial hallucinations": layout MSH (unjustified space), geometry faults 
 11. Never invent data/proof, rename product, reorder sections, or "fix" by deleting earned content. Handwriting credited "Dr Non's own handwriting".
 12. No scores, quotas or AI-likeness percentages. Evidence + independent reviewer decide. Repairs follow runbooks (§17); measurements follow §18.
 13. Resolutions O16–O23: hit-area ≠ visual box; script faces don't count toward ≤2 families; data cells aren't boxes; consent = slim band; shipped-locale stress = real (S1).
-<!-- /slop-field-guide:v5 -->
+<!-- /slop-field-guide:v6 -->
 ```
 (Block is 21 lines. Markers let a script find and upgrade it; same convention as Non-Slop's `decision-geometry:v1`.)
 
@@ -584,7 +584,7 @@ Pre-ship: zero S0 · S1 fixed or waived in writing · independent auditor named 
 Original: "DESIGN-SLOP & SPATIAL-HALLUCINATION FIELD GUIDE" v2026.12, authored by another agent for Non (590 lines). non.1: restructured, de-duplicated, reconciled with Non-Slop MSH.md / ANTI-SPATIAL-HALLUCINATION.md / AGENTS.md; added MSH/CH/LG/MP/TH/ZH/LN/HW/NG patterns and a tested local checker. non.2: resolutions O16–O23; families FM/DV/PR; CP-10/11, AX-09/10, MP-10, TH-07/08, ZH-03, LN-06; runbooks RB-01…10 (§17); measurement algorithms (§18); reference checker (Appendix A) and self-test fixture (Appendix B); evidence packet, waiver/allowlist schemas, auditor independence, preservation diff (§13). **non.3 (this edition) [+]:** rebranded as **Dr Non Arkara's edition** (https://www.linkedin.com/in/drnon/); integrated the eight Romney specimens with exact source names, per-card credits, and visual reference descriptions (§6.2); added specimen-match technique, the poster-as-calibration case (§15), named-reference palette entry (§9.7), and ✗/✕ to the marks allowlist (§9.5, §10.1).
 
 **non.4 [+] — an audit of the guide against a real product (5 December 2026).** Every change below was measured, not argued. The reader at `dao.nonarkara.org` (81 chapters, three languages) was scanned and rendered with the shipped instruments; four rules reported defects that were not there, and each fix was proved on a fixture that still carries the defect (§10.2, Appendix B).
-- §0 rule 9 pointed at `tools/slop-check.mjs`, a file this system does not ship, while the repository's own agent block already named the real commands. The block now names `non-slop scan` / `non-slop render`, and the agent-block marker advances with every version of this file (it is now `slop-field-guide:v5`).
+- §0 rule 9 pointed at `tools/slop-check.mjs`, a file this system does not ship, while the repository's own agent block already named the real commands. The block now names `non-slop scan` / `non-slop render`, and the agent-block marker advances with every version of this file (it is now `slop-field-guide:v6`).
 - §10.2 now says what is shipped and what Appendix A is: a reference implementation, never executed against a live product. The per-locale rule now covers the product that switches language in the page rather than by URL.
 - O2 now reconciles the scanner's points screen with the no-percentages law, and says how a repo adopts it without gating on findings it has already seen.
 - SP-02 and the page-height budget exempt long-form documents (≥20 content units). A 594-screen book is not a runaway landing page.
@@ -604,6 +604,8 @@ Original: "DESIGN-SLOP & SPATIAL-HALLUCINATION FIELD GUIDE" v2026.12, authored b
 - **A fifth instrument false positive, found on the same live page.** The SP-03 measure normalised containment by the smaller side and compared *character* 3-grams, which cannot carry the rule on Latin text: a chapter's 131-character summary scored 0.83 against an unrelated 4,528-character reading, because 88 of its 106 character trigrams are common letter sequences ("sta", " t ", "her"). The measure is now script-aware — word trigrams where the script separates words, character 3-grams for Thai/CJK and for text too short to hold a word trigram — and the reference build in Appendix A carries the same change. A repeated passage still scores 1.0; a common phrase no longer scores at all. §18.7 and the SP-03 row now say so.
 - **A short section quoted inside a long one was a duplicate section.** The same measure normalised containment by the *smaller* side, so any short section whose words appear inside a long one scored as a duplicate of it: on the reader, a 20-word closing panel scored 0.92 against a 1,800-word reading panel, and 667 such pairs existed in the English state alone while the Thai state showed 5. Two sections that say the same words are of comparable size; a quote is not a content loop. Containment is now normalised by the **larger** side: the same pairs fall to ~0.01, two genuinely identical sections still score 1.0, and the reader's English duplicate count falls from 667 to 20. §18.7 and the SP-03 row say so.
 - **The evidence packet and the JSON allowlist had no writer and no reader.** Nothing in this system writes `slop-out/<date>-<host>/`, and the only allowlist the scanner reads is `STYLE.md`. §13.2 says the packet is the auditor's artifact; §13.3 gives the allowlist one shape and says no instrument reads it.
+
+**non.6 [+] — the severe duplicate tier gets its own rule (5 December 2026).** The renderer computed `duplicateSectionsSevere` and never surfaced it, so a pair that crossed the 0.9-and-substantial bar — the bar the guide's own ladder calls S0-grade — was reported as an ordinary candidate and could hide behind the allowance for the ordinary tier. An independent audit of a real product found exactly that: one practice-room pair scored 0.907 and substantial, and the allowance for `duplicate-sections` absorbed it without a word. The severe tier is now its own rule id, `duplicate-sections-severe`, and a waiver for it has to be written by name. A rule that can be waived by another rule's name is not a gate.
 
 Credits: eight giveaways and specimens, **Mitchell Romney** ("Ban these before AI designs your site", Senior Product Engineer and AI teacher, LinkedIn 2026) and the designers he cites — Johannes Nagl (NG-01), Phil Whitehouse & Austin Ballard (NG-02), Austin Ballard (NG-03), sadeeqah S. (NG-04, NG-05), Bryce Galbraith (NG-06); NG-07/NG-08 carry no individual credit in the source. unslop methods, Damir Sokolovsky (CC BY 4.0, heydamir/unslop). MSH, glance path, kinetic grids, MoMA: **Dr Non Arkaraprasertkul** (Dr Non Arkara, https://www.linkedin.com/in/drnon/). Change this file when a rule goes out of date; bump version line and slop-field-guide:vN marker so scripts re-sync.
 

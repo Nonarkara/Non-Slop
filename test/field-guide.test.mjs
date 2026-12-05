@@ -10,6 +10,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { scanTarget } from "../lib/scan.mjs";
 import { RENDER_RULES } from "../lib/render.mjs";
+import { allowedBy } from "../lib/style.mjs";
 import { RULES } from "../lib/rules.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -147,6 +148,14 @@ test("z-index-guess bites on layer count and on a layer above the toast", () => 
 test("duplicate-sections bites on a content loop", () => {
   assert.ok(fires("duplicate-sections", { duplicateSections: 1 }));
   assert.ok(!fires("duplicate-sections", { duplicateSections: 0 }));
+});
+
+test("the severe duplicate tier is its own rule, so an allowance cannot hide it", () => {
+  assert.ok(fires("duplicate-sections-severe", { duplicateSectionsSevere: 1 }));
+  assert.ok(!fires("duplicate-sections-severe", { duplicateSectionsSevere: 0 }));
+  // An allowance for the ordinary tier must not swallow the severe one.
+  const allowed = allowedBy({ file: "STYLE.md", rules: [{ id: "duplicate-sections", why: "x" }], fonts: new Map(), colours: new Map(), phrases: [], markers: [], warnings: [] }, null, { id: "duplicate-sections-severe" }, "a.html");
+  assert.equal(allowed, null, "the severe tier must not be covered by the ordinary tier's allowance");
 });
 
 test("a short summary is not a duplicate of a long chapter", async (t) => {
