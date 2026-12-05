@@ -149,6 +149,33 @@ test("duplicate-sections bites on a content loop", () => {
   assert.ok(!fires("duplicate-sections", { duplicateSections: 0 }));
 });
 
+test("a short summary is not a duplicate of a long chapter", async (t) => {
+  let chromium;
+  try { ({ chromium } = await import("playwright")); } catch { t.skip("playwright is not installed"); return; }
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    const { inPageMetrics } = await import("../lib/render.mjs");
+    // The Dao De Jing reader case (5 December 2026): a chapter's one-line summary
+    // scored 0.83 containment against an unrelated chapter's reading, because
+    // character 3-grams of short Latin text are mostly common letter sequences.
+    // Only the two identical chapters may count.
+    const summary = "Start here: a name helps you point, but it can never hold the whole thing. The moment you name something, you have made it smaller.";
+    let seed = 7; const rand = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+    const vocab = ["water", "people", "house", "night", "quiet", "road", "field", "stone", "light", "hand", "word", "door", "tree", "rain", "book"];
+    const chapter = Array.from({ length: 220 }, () => vocab[Math.floor(rand() * vocab.length)]).join(" ");
+    await page.setContent(`<!doctype html><html><body>
+      <section class="summary">${summary}</section>
+      <section class="chapter">${chapter}</section>
+      <section class="copy">${chapter}</section>
+    </body></html>`);
+    const d = await page.evaluate(inPageMetrics);
+    assert.equal(d.duplicateSections, 1, "only the two identical chapters may count as duplicates, got " + d.duplicateSections);
+    assert.ok(fires("duplicate-sections", d), "a real content loop must still fire");
+    await page.close();
+  } finally { await browser.close(); }
+});
+
 test("grid-orphan bites when the last row strands one item", () => {
   assert.ok(fires("grid-orphan", { orphanRows: 1 }));
   assert.ok(!fires("grid-orphan", { orphanRows: 0 }));
