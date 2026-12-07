@@ -12,7 +12,10 @@
   .bar { position: fixed; top: 0; left: 0; right: 0; height: 40px; background: #222; color: #fff; }
   /* The logo sits directly on the page surface: no border, no chip, no shadow. */
   header img { display: block; }
-  .thai { font-size: 18px; line-height: 1.75; letter-spacing: 0; font-style: normal; }
+  /* Generic-only stack: the browser may resolve it to any face and that is the
+     declared intent. A named Latin face here would be a real TH-05 finding,
+     because no Latin face covers Thai. */
+  .thai { font-family: sans-serif; font-size: 18px; line-height: 1.75; letter-spacing: 0; font-style: normal; }
   .latin { font-size: 18px; letter-spacing: 0.04em; }
   input { font-size: 16px; padding: 8px; }
   .fits { border: 1px solid #333; padding: 8px; display: inline-block; }

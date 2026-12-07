@@ -25,6 +25,9 @@
   .thai-body { font-size: 18px; line-height: 1.1; }
   /* TH-03 planted: Thai tracked and synthetically italicised. */
   .thai-tracked { font-size: 18px; line-height: 1.8; letter-spacing: 0.2em; font-style: italic; }
+  /* TH-05 planted: a named face that is never loaded, with no generic to
+     authorise the browser's choice. The declared stack != the rendered face. */
+  .thai-nofont { font-family: "NoSuchThaiFace"; font-size: 18px; line-height: 1.8; }
 
   /* FM-01 planted: a focusable field under 16px, so iOS zooms on focus. */
   .tiny-field { font-size: 12px; padding: 8px; }
@@ -52,6 +55,7 @@
 
   <p class="thai-body" lang="th">สถานีตรวจวัดระดับน้ำลุ่มน้ำเจ้าพระยาตอนล่าง</p>
   <p class="thai-tracked" lang="th">บริเวณปากคลองประปา</p>
+  <p class="thai-nofont" lang="th">ไม่ต้องฝืนก็ไปต่อได้</p>
 
   <input class="tiny-field" type="text" aria-label="a field that will zoom the page">
 

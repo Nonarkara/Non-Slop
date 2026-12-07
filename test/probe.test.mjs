@@ -91,3 +91,65 @@ test('probe: a dropped connection is recorded as a failure, never as a 404', asy
     for (const n of res.net4xx) assert.ok(n.status >= 400, 'net4xx only carries real statuses');
   } finally { server.close(); }
 });
+
+// ── rendered font truth (TH-05, guide §18.9) ────────────────────────────────
+// The computed font-family is a declaration. Only CDP knows which face the
+// browser actually used, so the decision is a pure function of (declared stack,
+// rendered faces) and is tested on synthetic data — a test that depended on which
+// fonts the machine has installed would be flaky, not strict.
+
+test('fontFallbacks: rendering in a face the stack named is the stack working', async () => {
+  const { fontFallbacks } = await import('../lib/probe.mjs');
+  assert.deepEqual(fontFallbacks('"IBM Plex Sans Thai", sans-serif', ['IBM Plex Sans Thai']), { fallbacks: [], declaredMissing: [] });
+  // A stack is a chain: the second face rendering is success, not a failure.
+  assert.deepEqual(fontFallbacks('"Prompt", "IBM Plex Sans Thai", sans-serif', ['IBM Plex Sans Thai']), { fallbacks: [], declaredMissing: [] });
+});
+
+test('fontFallbacks: a generic keyword is a wildcard, not a fallback', async () => {
+  const { fontFallbacks } = await import('../lib/probe.mjs');
+  assert.deepEqual(fontFallbacks('"NoSuchFace", sans-serif', ['DejaVu Sans']), { fallbacks: [], declaredMissing: [] });
+  assert.deepEqual(fontFallbacks('serif', ['Times New Roman']), { fallbacks: [], declaredMissing: [] });
+});
+
+test('fontFallbacks: no rendered data is not a finding', async () => {
+  const { fontFallbacks } = await import('../lib/probe.mjs');
+  assert.deepEqual(fontFallbacks('"Prompt"', []), { fallbacks: [], declaredMissing: [] });
+});
+
+test('fontFallbacks: a named face that never rendered IS a finding (the falsifier)', async () => {
+  const { fontFallbacks } = await import('../lib/probe.mjs');
+  // Every face the author chose failed and the browser used something else. This
+  // is the guide's "computed stack != rendered face".
+  assert.deepEqual(fontFallbacks('"NoSuchFace"', ['Thonburi']).declaredMissing, ['nosuchface']);
+  // And the tofu risk: a face that is neither declared nor a known Thai face.
+  assert.deepEqual(fontFallbacks('"NoSuchFace"', ['Arial']).fallbacks, ['arial']);
+});
+
+test('fontFallbacks: a known Thai face is coverage, not a fallback', async () => {
+  const { fontFallbacks } = await import('../lib/probe.mjs');
+  // TH-05: a Thai face is coverage, not voice. Rendering in one is never itself a
+  // fallback. With no generic to authorise the substitution, the declared face
+  // still did not render, and that is the finding.
+  const r = fontFallbacks('"Prompt"', ['Noto Sans Thai']);
+  assert.deepEqual(r.fallbacks, [], 'a Thai coverage face is not a fallback');
+  assert.deepEqual(r.declaredMissing, ['prompt'], 'the declared face still did not render');
+  // With a generic, the author authorised the substitution and it is not a finding.
+  assert.deepEqual(fontFallbacks('"Prompt", sans-serif', ['Noto Sans Thai']), { fallbacks: [], declaredMissing: [] });
+});
+
+test('thai-face-fallback fires on planted rendered-font data and is quiet on clean data', async () => {
+  const { evaluateProbe } = await import('../lib/probe.mjs');
+  const bad = evaluateProbe({ renderedFonts: [{ sel: 'p.th', text: 'ไม่ต้องฝืน', declared: '"NoSuchFace"', rendered: ['Thonburi'], fallbacks: [], declaredMissing: ['nosuchface'] }] });
+  assert.ok(bad.some(f => f.id === 'thai-face-fallback'), 'a declared face that never rendered must be caught');
+  assert.equal(bad.find(f => f.id === 'thai-face-fallback').guide, 'TH-05');
+  const good = evaluateProbe({ renderedFonts: [{ sel: 'p.th', text: 'ไม่ต้องฝืน', declared: '"IBM Plex Sans Thai", sans-serif', rendered: ['IBM Plex Sans Thai'], fallbacks: [], declaredMissing: [] }] });
+  assert.ok(!good.some(f => f.id === 'thai-face-fallback'), 'a face the stack asked for is not a finding');
+});
+
+test('thai-face-fallback is quiet when the font measurement could not run', async () => {
+  // A failed CDP call must never read as a clean result AND never as a finding.
+  // It is recorded as an error by the lane; the rule itself stays silent.
+  const { evaluateProbe } = await import('../lib/probe.mjs');
+  assert.ok(!evaluateProbe({ renderedFonts: null }).some(f => f.id === 'thai-face-fallback'));
+  assert.ok(!evaluateProbe({}).some(f => f.id === 'thai-face-fallback'));
+});
