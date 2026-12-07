@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const { PROBE_RULES, probeUrl } = await import('../lib/probe.mjs');
+const { parseGuide } = await import('../lib/guide.mjs');
 const fixtures = fileURLToPath(new URL('./fixtures/', import.meta.url));
 
 let chromiumAvailable = true;
@@ -44,13 +45,12 @@ test('every probe rule carries a unique id and a guide id that exists', async ()
   // Several rules may implement one guide rule (SP-14 is both a scroll trap and
   // an inner scroller). What must hold is that every guide id named here is a
   // real rule in the field guide, so an allowance can be written against it.
-  const guide = await readFile(fileURLToPath(new URL('../docs/design/SLOP-FIELD-GUIDE.md', import.meta.url)), 'utf8');
-  const known = new Set([...guide.matchAll(/\b(SP|MSH|CH|LG|MP|ST|NG|CP|TP|MO|AX|FM|DV|PR|TH|ZH|LN|HW)-[0-9]{2}\b/g)].map(m => m[0]));
+  const guide = parseGuide(await readFile(fileURLToPath(new URL('../docs/design/SLOP-FIELD-GUIDE.md', import.meta.url)), 'utf8'));
   for (const r of PROBE_RULES) {
     assert.ok(r.id && r.desc && r.fix, `${r.id} needs a description and a repair`);
-    assert.ok(['S0', 'S1', 'S2'].includes(r.sev), `${r.id} needs a severity from the guide's ladder`);
+    assert.ok(['S0', 'S1', 'S2', 'S3'].includes(r.sev), `${r.id} needs a severity from the guide's ladder`);
     assert.ok(r.guide, `${r.id} must name the field-guide rule it implements`);
-    assert.ok(known.has(r.guide), `${r.id} claims ${r.guide}, which the field guide does not define`);
+    assert.ok(guide.ids.has(r.guide), `${r.id} claims ${r.guide}, which the field guide does not define`);
   }
 });
 

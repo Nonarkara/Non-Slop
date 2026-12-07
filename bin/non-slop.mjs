@@ -29,6 +29,9 @@ const HELP = `non-slop — remove the defaults nobody chose; keep the choices so
   non-slop adopt [dir]                 adopt the law in a repo with a history: init + the backlog + the gate wired into its check
       --update  --refresh  --no-append  --no-hook  --dry-run
   non-slop hook [dir]                  (re)install only the pre-commit gate
+  non-slop probe <url|file.html>     the guide's §18 measurements, executed (needs Playwright)
+      --out=dir  --json  --settle=ms
+  non-slop coverage [--json] [--write]  which guide rules an instrument measures, and where they disagree
   non-slop rules [--md]                list the static rules
 
 Exit codes: 0 ok · 2 gate failed · 1 error.`;
@@ -101,7 +104,9 @@ async function main() {
       if (flag("json")) { console.log(JSON.stringify(r, null, 2)); }
       else {
         console.log(`\nPROBE ${r.url}`);
-        console.log(`  verdict ${r.verdict}  S0=${r.counts.S0} S1=${r.counts.S1} S2=${r.counts.S2}`);
+        // S3 is advisory and never gates, but it must still be visible: an
+        // advisory finding the reader cannot see is a finding nobody can judge.
+        console.log(`  verdict ${r.verdict}  S0=${r.counts.S0 || 0} S1=${r.counts.S1 || 0} S2=${r.counts.S2 || 0} S3=${r.counts.S3 || 0} (advisory)`);
         for (const f of r.findings) {
           console.log(`  ${f.severity} ${f.guide.padEnd(6)} ${f.id} @${f.viewport}`);
           console.log(`      ${f.desc}`);
@@ -113,6 +118,27 @@ async function main() {
       if (r.verdict === "BLOCK") worst = 2; else if (r.verdict === "REVISE" && worst < 2) worst = 2;
     }
     return worst;
+  }
+  if (cmd === "coverage") {
+    const { buildCoverage, coverageMarkdown } = await import("../lib/coverage.mjs");
+    const { RENDER_RULES } = await import("../lib/render.mjs");
+    const { PROBE_RULES } = await import("../lib/probe.mjs");
+    const guidePath = opt("guide", path.resolve(new URL("../docs/design/SLOP-FIELD-GUIDE.md", import.meta.url).pathname));
+    const cov = buildCoverage({
+      guideText: fs.readFileSync(guidePath, "utf8"),
+      staticRules: RULES, renderRules: RENDER_RULES, probeRules: PROBE_RULES,
+    });
+    if (flag("json")) console.log(JSON.stringify(cov, null, 2));
+    else console.log(coverageMarkdown(cov));
+    if (flag("write")) {
+      const out = path.resolve(path.dirname(guidePath), "SLOP-COVERAGE.md");
+      fs.writeFileSync(out, coverageMarkdown(cov));
+      console.error("wrote " + out);
+    }
+    // A lane rule naming a guide id the guide does not contain would let a waiver
+    // be written against a rule that does not exist. That is a hard failure.
+    if (cov.unknown.length) { console.error("unknown guide ids: " + JSON.stringify(cov.unknown)); return 1; }
+    return 0;
   }
   if (cmd === "init" || cmd === "hook" || cmd === "adopt") {
     const { init, installHook, adopt } = await import("../lib/init.mjs");
