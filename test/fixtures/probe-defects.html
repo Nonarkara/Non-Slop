@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>probe fixture — every planted defect</title>
+<!-- AX-06 planted: viewport meta present but zoom locked -->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<style>
+  /* MO-07 planted: no prefers-reduced-motion block anywhere in this file. */
+  body { margin: 0; font-family: Georgia, serif; }
+
+  /* CH-01 planted: a fixed band tall enough to blow the budget on both
+     desktop (12%) and phone (18%). 160px of 900 is 17.8%; of 844 it is 19%. */
+  .bar { position: fixed; top: 0; left: 0; right: 0; height: 160px; background: #222; color: #fff; z-index: 50; }
+
+  /* LG-01 planted: the logo sits in a bordered, filled, rounded chip. */
+  .logo-chip { display: inline-block; border: 1px solid #999; background: #fff; border-radius: 8px; padding: 6px; }
+  .logo-chip img { display: block; }
+
+  /* MSH-02 planted: a box far wider and taller than the one word inside it. */
+  .cavernous { width: 640px; height: 320px; border: 2px solid #333; background: #f4f4f4; }
+  .cavernous span { font-size: 12px; }
+
+  /* TH-02 planted: Thai body under 1.5 line-height. */
+  .thai-body { font-size: 18px; line-height: 1.1; }
+  /* TH-03 planted: Thai tracked and synthetically italicised. */
+  .thai-tracked { font-size: 18px; line-height: 1.8; letter-spacing: 0.2em; font-style: italic; }
+
+  /* FM-01 planted: a focusable field under 16px, so iOS zooms on focus. */
+  .tiny-field { font-size: 12px; padding: 8px; }
+
+  /* SP-14 planted: an inner scroller taller than half the viewport. */
+  .pit { height: 70vh; overflow-y: auto; border: 1px solid #ccc; }
+  .pit p { margin: 0 0 40px; }
+
+  /* SP-04 planted: the fixed bar covers this control's centre. */
+  .buried { position: absolute; top: 60px; left: 40px; }
+</style>
+</head>
+<body>
+  <div class="bar">fixed chrome, 160px</div>
+
+  <div class="logo-chip">
+    <img class="brand" alt="site logo" width="80" height="24"
+         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='24'%3E%3Crect width='80' height='24' fill='%23c33'/%3E%3C/svg%3E">
+  </div>
+
+  <!-- SP-13 planted: a link that promises somewhere and goes nowhere. -->
+  <a class="buried" href="#">dead link, also buried under the bar</a>
+
+  <div class="cavernous"><span>one word</span></div>
+
+  <p class="thai-body" lang="th">สถานีตรวจวัดระดับน้ำลุ่มน้ำเจ้าพระยาตอนล่าง</p>
+  <p class="thai-tracked" lang="th">บริเวณปากคลองประปา</p>
+
+  <input class="tiny-field" type="text" aria-label="a field that will zoom the page">
+
+  <div class="pit">
+    <p>row</p><p>row</p><p>row</p><p>row</p><p>row</p><p>row</p>
+    <p>row</p><p>row</p><p>row</p><p>row</p><p>row</p><p>row</p>
+  </div>
+
+  <!-- SP-17 planted: a same-site asset that does not exist. -->
+  <img src="does-not-exist-on-this-origin.png" alt="a missing asset" width="10" height="10">
+
+  <p style="height:2400px">filler so the page scrolls</p>
+
+  <script>
+    // SP-14 planted: the page refuses to be scrolled to the bottom. The sweep
+    // calls scrollTo twenty times and must notice it never arrives.
+    const realScrollTo = window.scrollTo.bind(window);
+    window.scrollTo = function (x, y) {
+      if (typeof x === 'object') { realScrollTo(0, 0); return; }
+      realScrollTo(0, Math.min(y || 0, 300));
+    };
+  </script>
+</body>
+</html>

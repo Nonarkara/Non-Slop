@@ -92,6 +92,28 @@ async function main() {
     for (const t of positional) { const r = await renderUrl(t, { out: opt("out"), style: opt("style"), settleMs: +opt("settle", 6000) }); console.log(flag("json") ? JSON.stringify(r, null, 2) : formatRender(r)); if (r.verdict === "SLOP") worst = 2; }
     return worst;
   }
+  if (cmd === "probe") {
+    const { probeUrl } = await import("../lib/probe.mjs");
+    if (!positional.length) { console.error("usage: non-slop probe <url|file.html> [--out dir] [--json]"); return 1; }
+    let worst = 0;
+    for (const t of positional) {
+      const r = await probeUrl(t, { out: opt("out"), settleMs: +opt("settle", 6000) });
+      if (flag("json")) { console.log(JSON.stringify(r, null, 2)); }
+      else {
+        console.log(`\nPROBE ${r.url}`);
+        console.log(`  verdict ${r.verdict}  S0=${r.counts.S0} S1=${r.counts.S1} S2=${r.counts.S2}`);
+        for (const f of r.findings) {
+          console.log(`  ${f.severity} ${f.guide.padEnd(6)} ${f.id} @${f.viewport}`);
+          console.log(`      ${f.desc}`);
+          console.log(`      evidence ${JSON.stringify(f.evidence).slice(0, 220)}`);
+          console.log(`      fix ${f.fix}`);
+        }
+        if (!r.findings.length) console.log("  clean");
+      }
+      if (r.verdict === "BLOCK") worst = 2; else if (r.verdict === "REVISE" && worst < 2) worst = 2;
+    }
+    return worst;
+  }
   if (cmd === "init" || cmd === "hook" || cmd === "adopt") {
     const { init, installHook, adopt } = await import("../lib/init.mjs");
     const dir = positional[0] || ".";

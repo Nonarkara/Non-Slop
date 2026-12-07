@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>probe fixture — a page with nothing to find</title>
+<style>
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+  body { margin: 0; padding: 72px 24px 24px; font-family: Georgia, serif; line-height: 1.6; }
+  .bar { position: fixed; top: 0; left: 0; right: 0; height: 40px; background: #222; color: #fff; }
+  /* The logo sits directly on the page surface: no border, no chip, no shadow. */
+  header img { display: block; }
+  .thai { font-size: 18px; line-height: 1.75; letter-spacing: 0; font-style: normal; }
+  .latin { font-size: 18px; letter-spacing: 0.04em; }
+  input { font-size: 16px; padding: 8px; }
+  .fits { border: 1px solid #333; padding: 8px; display: inline-block; }
+  a { display: inline-block; padding: 12px 16px; }
+</style>
+</head>
+<body>
+  <div class="bar">one band, 40px</div>
+  <header>
+    <a href="/"><img alt="site logo" width="80" height="24"
+      src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='24'%3E%3Crect width='80' height='24' fill='%23c33'/%3E%3C/svg%3E"></a>
+  </header>
+
+  <h1>A page with nothing to find</h1>
+  <p>Every control is hit-testable, the logo is on the surface, the box fits
+     its content, the chrome is one slim band, and the page scrolls to the end.</p>
+
+  <p class="thai" lang="th">สถานีตรวจวัดระดับน้ำลุ่มน้ำเจ้าพระยาตอนล่าง</p>
+  <!-- Latin inside an English page may be tracked freely; the guide scopes
+       tracking checks to Latin blocks (TH-03). This must not be flagged. -->
+  <p class="latin">Tracked Latin is not a Thai fault.</p>
+
+  <label for="f">A field at 16px does not zoom the page</label>
+  <input id="f" type="text">
+
+  <p class="fits">a box that fits its words</p>
+  <a href="/somewhere-real">a link that goes somewhere</a>
+
+  <p style="height:1200px">filler so the page scrolls</p>
+</body>
+</html>
