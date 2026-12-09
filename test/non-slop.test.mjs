@@ -90,8 +90,8 @@ test("the scan measures the surface the repository ships, not the files it ignor
 test(".non-slop-ignore leaves out tracked evidence, says so, and nothing else", { timeout: 20000 }, async () => {
   const d = tmp();
   execFileSync("git", ["init", "-q"], { cwd: d });
-  fs.writeFileSync(path.join(d, ".non-slop-ignore"), "# audit evidence\ntasks/\ndocs/**/slop-out/\n");
-  for (const p of ["tasks/probe/shot.html", "docs/a/b/slop-out/x.html", "docs/page.html", "taskslist.html"]) {
+  fs.writeFileSync(path.join(d, ".non-slop-ignore"), "# audit evidence\ntasks/\ndocs/**/slop-out/\nshot?.html\n/root-only.html\n!docs/page.html\n");
+  for (const p of ["tasks/probe/shot.html", "docs/a/b/slop-out/x.html", "docs/page.html", "taskslist.html", "sub/tasks/y.html", "deep/er/shot1.html", "root-only.html", "nested/root-only.html"]) {
     fs.mkdirSync(path.join(d, path.dirname(p)), { recursive: true });
     fs.copyFileSync(path.join(FX, "slop/index.html"), path.join(d, p));
   }
@@ -101,7 +101,11 @@ test(".non-slop-ignore leaves out tracked evidence, says so, and nothing else", 
   assert.ok(![...rels].some((r) => r.includes("slop-out/")), "a ** pattern did not match");
   assert.ok(rels.has("docs/page.html"), "a sibling of an ignored path was dropped");
   assert.ok(rels.has("taskslist.html"), "a prefix match leaked past the directory boundary");
-  assert.ok(res.note.some((n) => /2 file\(s\) left out by \.non-slop-ignore/.test(n)), "the exclusion was silent: " + res.note.join(" | "));
+  assert.ok(![...rels].some((r) => r.startsWith("sub/tasks/")), "a slash-less pattern did not match at depth, as gitignore does");
+  assert.ok(!rels.has("deep/er/shot1.html"), "? did not match one character at depth");
+  assert.ok(!rels.has("root-only.html") && rels.has("nested/root-only.html"), "a leading slash did not anchor the pattern");
+  assert.ok(res.note.some((n) => /unsupported pattern ignored: !docs\/page\.html/.test(n)), "a negation was dropped silently");
+  assert.ok(res.note.some((n) => /5 file\(s\) left out by \.non-slop-ignore/.test(n)), "the exclusion was silent: " + res.note.join(" | "));
 });
 
 test("a scan of a directory the repository itself ignores still reads the tree", { timeout: 20000 }, async () => {
