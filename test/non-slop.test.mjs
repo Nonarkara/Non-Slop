@@ -87,6 +87,23 @@ test("the scan measures the surface the repository ships, not the files it ignor
   assert.ok(res2.findings.some((f) => f.rel === "page.html"), "a shipped file was not scanned");
 });
 
+test(".non-slop-ignore leaves out tracked evidence, says so, and nothing else", { timeout: 20000 }, async () => {
+  const d = tmp();
+  execFileSync("git", ["init", "-q"], { cwd: d });
+  fs.writeFileSync(path.join(d, ".non-slop-ignore"), "# audit evidence\ntasks/\ndocs/**/slop-out/\n");
+  for (const p of ["tasks/probe/shot.html", "docs/a/b/slop-out/x.html", "docs/page.html", "taskslist.html"]) {
+    fs.mkdirSync(path.join(d, path.dirname(p)), { recursive: true });
+    fs.copyFileSync(path.join(FX, "slop/index.html"), path.join(d, p));
+  }
+  const res = await scanTarget(d);
+  const rels = new Set(res.findings.map((f) => f.rel));
+  assert.ok(![...rels].some((r) => r.startsWith("tasks/")), "an ignored directory was scanned");
+  assert.ok(![...rels].some((r) => r.includes("slop-out/")), "a ** pattern did not match");
+  assert.ok(rels.has("docs/page.html"), "a sibling of an ignored path was dropped");
+  assert.ok(rels.has("taskslist.html"), "a prefix match leaked past the directory boundary");
+  assert.ok(res.note.some((n) => /2 file\(s\) left out by \.non-slop-ignore/.test(n)), "the exclusion was silent: " + res.note.join(" | "));
+});
+
 test("a scan of a directory the repository itself ignores still reads the tree", { timeout: 20000 }, async () => {
   const d = tmp();
   const git = (...a) => execFileSync("git", a, { cwd: d, encoding: "utf8" });

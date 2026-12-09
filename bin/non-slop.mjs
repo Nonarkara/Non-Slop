@@ -19,6 +19,7 @@ const HELP = `non-slop — remove the defaults nobody chose; keep the choices so
       --baseline=file                  findings already recorded as a work queue: reported, not scored, not fatal
       --style=path/STYLE.md            allowlist to apply (default: STYLE.md and ## Signature, from the file up to the git root)
       --include-examples               also scan examples/, fixtures/, test/
+      (.non-slop-ignore in the root or git top: tracked paths that are evidence, not product, e.g. tasks/)
       --hook                           Claude Code PostToolUse mode (reads hook JSON on stdin)
   non-slop render <url|file.html>     rendered check (needs Playwright): screenshots 1440/1024/390,
                                        320px reflow, silhouette, contrast, tap targets, focus, map share
