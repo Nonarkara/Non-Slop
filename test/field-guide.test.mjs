@@ -64,6 +64,48 @@ test("safe-area-missing fires on viewport-fit=cover with no env() compensation",
   assert.ok(!ids(good).has("safe-area-missing"), "a compensated safe area is not a finding");
 });
 
+test("accent-word fires on one emphasised word and stays quiet on a whole italic heading", async () => {
+  const bad = await scanOf({ "a.jsx": "<h1>Build <em>faster</em> with the gauge</h1>" });
+  assert.ok(ids(bad).has("accent-word"));
+  const coloured = await scanOf({ "a.jsx": '<h1>Build <span className="text-pink-500">faster</span> with the gauge</h1>' });
+  assert.ok(ids(coloured).has("accent-word"));
+  const whole = await scanOf({ "a.jsx": "<h1><em>Flood notes</em></h1>" });
+  assert.ok(!ids(whole).has("accent-word"), "a heading that is entirely italic is a display choice");
+  const thai = await scanOf({ "a.jsx": "<h1>น้ำ <em>ท่วม</em> วันนี้</h1>" });
+  assert.ok(!ids(thai).has("accent-word"), "Thai is not italicised, and the rule must not invent the tell");
+});
+
+test("status-ping fires on a tiny pulsing dot and not on a skeleton bar", async () => {
+  const bad = await scanOf({ "a.jsx": '<span className="inline-block h-2 w-2 rounded-full bg-emerald-500 animate-ping" />' });
+  assert.ok(ids(bad).has("status-ping"));
+  const bar = await scanOf({ "a.jsx": '<div className="h-4 w-32 animate-pulse rounded bg-slate-200" />' });
+  assert.ok(!ids(bar).has("status-ping"), "a loading bar is not a status dot");
+  const avatar = await scanOf({ "a.jsx": '<div className="h-10 w-10 rounded-full animate-pulse bg-slate-200" />' });
+  assert.ok(!ids(avatar).has("status-ping"), "an avatar skeleton is not a 12px status dot");
+});
+
+test("transition-all fires on a transition of every property", async () => {
+  const bad = await scanOf({ "a.css": ".card { transition: all 200ms ease; }" });
+  assert.ok(ids(bad).has("transition-all"));
+  const named = await scanOf({ "a.css": ".card { transition: transform 200ms ease, opacity 200ms ease; }" });
+  assert.ok(!ids(named).has("transition-all"), "naming the properties is the fix");
+});
+
+test("input-under-16 fires on a small text field and not on a desktop-only rule or a checkbox", async () => {
+  const bad = await scanOf({ "a.jsx": '<input className="w-full text-sm" type="search" />' });
+  assert.ok(ids(bad).has("input-under-16"));
+  const css = await scanOf({ "a.css": "input, textarea { font-size: 14px; }" });
+  assert.ok(ids(css).has("input-under-16"));
+  const desktop = await scanOf({ "a.css": "@media (min-width: 768px) {\n  input { font-size: 14px; }\n}\n" });
+  assert.ok(!ids(desktop).has("input-under-16"), "a desktop min-width rule does not zoom a phone");
+  const phone = await scanOf({ "a.jsx": '<input className="sm:text-sm" />' });
+  assert.ok(!ids(phone).has("input-under-16"), "a breakpoint-only size leaves the phone at the default");
+  const box = await scanOf({ "a.jsx": '<input type="checkbox" className="text-sm" />' });
+  assert.ok(!ids(box).has("input-under-16"), "a checkbox is not a text field");
+  const placeholder = await scanOf({ "a.css": "input::placeholder { font-size: 13px; }" });
+  assert.ok(!ids(placeholder).has("input-under-16"), "placeholder text is not the control's own size");
+});
+
 test("hero-pill-badge fires on a pill above the headline", async () => {
   const bad = await scanOf({ "a.jsx": '<><span className="rounded-full bg-slate-100 px-3 py-1 text-sm">Introducing our new dashboard</span><h1>Title</h1></>' });
   assert.ok(ids(bad).has("hero-pill-badge"));
@@ -73,7 +115,7 @@ test("hero-pill-badge fires on a pill above the headline", async () => {
 
 test("the new static rules do not fire on the house essay fixture", async () => {
   const res = await scanTarget(path.join(ROOT, "test/fixtures/essay"));
-  for (const id of ["memorised-gradient", "grid-span-overflow", "z-index-guess", "index-key", "safe-area-missing", "hero-pill-badge"]) {
+  for (const id of ["memorised-gradient", "grid-span-overflow", "z-index-guess", "index-key", "safe-area-missing", "hero-pill-badge", "accent-word", "status-ping", "transition-all", "input-under-16"]) {
     assert.ok(!ids(res).has(id), id + " fired on a deliberate page");
   }
 });
