@@ -8,6 +8,7 @@ import path from "node:path";
 import { scanTarget, formatText, readBaseline } from "../lib/scan.mjs";
 import { RULES } from "../lib/rules.mjs";
 import { SEV_ORDER } from "../lib/rules.mjs";
+import { filterWaivedFindings } from "../lib/waivers.mjs";
 
 const HELP = `non-slop — remove the defaults nobody chose; keep the choices somebody made.
 
@@ -31,7 +32,7 @@ const HELP = `non-slop — remove the defaults nobody chose; keep the choices so
       --update  --refresh  --no-append  --no-hook  --dry-run
   non-slop hook [dir]                  (re)install only the pre-commit gate
   non-slop probe <url|file.html>     the guide's §18 measurements, executed (needs Playwright)
-      --out=dir  --json  --settle=ms
+      --out=dir  --json  --settle=ms  --style=path  --locale=bcp47  --init-storage=key=value  --block-external
   non-slop coverage [--json] [--write]  which guide rules an instrument measures, and where they disagree
   non-slop rules [--md]                list the static rules
 
@@ -41,7 +42,16 @@ const argv = process.argv.slice(2);
 const cmd = argv[0] && !argv[0].startsWith("-") ? argv.shift() : "help";
 const flag = (n) => argv.includes("--" + n);
 const opt = (n, d) => { const a = argv.find((x) => x.startsWith(`--${n}=`)); if (a) return a.slice(n.length + 3); const i = argv.indexOf("--" + n); return i >= 0 && argv[i + 1] && !argv[i + 1].startsWith("--") ? argv[i + 1] : d; };
-const positional = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && /^--(min|fail-on|style|out|settle|baseline)$/.test(argv[i - 1])));
+const optList = (n) => {
+  const out = [];
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a.startsWith(`--${n}=`)) out.push(a.slice(n.length + 3));
+    else if (a === "--" + n && argv[i + 1] && !argv[i + 1].startsWith("--")) out.push(argv[++i]);
+  }
+  return out;
+};
+const positional = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && /^--(min|fail-on|style|out|settle|baseline|locale|init-storage)$/.test(argv[i - 1])));
 
 function gateFails(res, failOn) {
   failOn = String(failOn).toUpperCase();
@@ -98,25 +108,49 @@ async function main() {
   }
   if (cmd === "probe") {
     const { probeUrl } = await import("../lib/probe.mjs");
-    if (!positional.length) { console.error("usage: non-slop probe <url|file.html> [--out dir] [--json]"); return 1; }
+    const { loadStyle } = await import("../lib/style.mjs");
+    if (!positional.length) { console.error("usage: non-slop probe <url|file.html> [--out dir] [--json] [--settle=ms] [--style=path] [--locale=bcp47] [--init-storage=key=value] [--block-external]"); return 1; }
+    const stylePath = opt("style");
+    const style = stylePath ? loadStyle(null, stylePath) : null;
+    // Extract element waivers: rules with a selector (rule <id> @ <selector>: reason)
+    const waivers = style ? style.rules.filter(r => r.selector).map(r => ({ id: r.id, selector: r.selector, why: r.why })) : [];
+    const initStorage = optList("init-storage").map((raw) => {
+      const eq = raw.indexOf("=");
+      if (eq <= 0) throw new Error(`--init-storage expects key=value (got "${raw}")`);
+      return [raw.slice(0, eq), raw.slice(eq + 1)];
+    });
+    const probeOpts = {
+      out: opt("out"),
+      settleMs: +opt("settle", 6000),
+      waive: waivers,
+      locale: opt("locale"),
+      initStorage,
+      blockExternal: flag("block-external"),
+    };
     let worst = 0;
     for (const t of positional) {
-      const r = await probeUrl(t, { out: opt("out"), settleMs: +opt("settle", 6000) });
-      if (flag("json")) { console.log(JSON.stringify(r, null, 2)); }
+      const r = await probeUrl(t, probeOpts);
+      // Filter waived findings and compute adjusted verdict
+      const { findings: filteredFindings, allowed, adjustedCounts, adjustedVerdict } = filterWaivedFindings(r, waivers);
+      if (flag("json")) { console.log(JSON.stringify({ ...r, findings: filteredFindings, allowed, counts: adjustedCounts, verdict: adjustedVerdict }, null, 2)); }
       else {
         console.log(`\nPROBE ${r.url}`);
-        // S3 is advisory and never gates, but it must still be visible: an
-        // advisory finding the reader cannot see is a finding nobody can judge.
-        console.log(`  verdict ${r.verdict}  S0=${r.counts.S0 || 0} S1=${r.counts.S1 || 0} S2=${r.counts.S2 || 0} S3=${r.counts.S3 || 0} (advisory)`);
-        for (const f of r.findings) {
+        console.log(`  verdict ${adjustedVerdict}  S0=${adjustedCounts.S0 || 0} S1=${adjustedCounts.S1 || 0} S2=${adjustedCounts.S2 || 0} S3=${adjustedCounts.S3 || 0} (advisory)`);
+        for (const f of filteredFindings) {
           console.log(`  ${f.severity} ${f.guide.padEnd(6)} ${f.id} @${f.viewport}`);
           console.log(`      ${f.desc}`);
           console.log(`      evidence ${JSON.stringify(f.evidence).slice(0, 220)}`);
           console.log(`      fix ${f.fix}`);
         }
-        if (!r.findings.length) console.log("  clean");
+        if (allowed.length) {
+          console.log(`  ALLOWED (waived by STYLE.md):`);
+          for (const f of allowed) {
+            console.log(`  ALLOWED ${f.guide.padEnd(6)} ${f.id} @${f.viewport} — ${f.allowedReason}`);
+          }
+        }
+        if (!filteredFindings.length && !allowed.length) console.log("  clean");
       }
-      if (r.verdict === "BLOCK") worst = 2; else if (r.verdict === "REVISE" && worst < 2) worst = 2;
+      if (adjustedVerdict === "BLOCK") worst = 2; else if (adjustedVerdict === "REVISE" && worst < 2) worst = 2;
     }
     return worst;
   }

@@ -153,3 +153,119 @@ test('thai-face-fallback is quiet when the font measurement could not run', asyn
   assert.ok(!evaluateProbe({ renderedFonts: null }).some(f => f.id === 'thai-face-fallback'));
   assert.ok(!evaluateProbe({}).some(f => f.id === 'thai-face-fallback'));
 });
+
+// ── element waivers (STYLE.md `rule <id> @ <selector>: reason`) ─────────────
+// The probe respects STYLE.md element waivers: a finding whose element matches
+// a waiver's selector is reported as ALLOWED and excluded from the verdict.
+
+const { filterWaivedFindings } = await import('../lib/waivers.mjs');
+
+test('waiver: a finding whose element matches the waiver selector is ALLOWED', async () => {
+  // Simulate a probe result with one finding that matches a waiver
+  const mockResult = {
+    url: 'http://test/',
+    viewports: {
+      mobile: { waiveMap: { 'a.buried': [0] } }
+    },
+    findings: [
+      { id: 'occluded-control', guide: 'SP-04', severity: 'S0', viewport: 'mobile', desc: 'test', evidence: [{ sel: 'a.buried' }], fix: '' }
+    ],
+    counts: { S0: 1, S1: 0, S2: 0, S3: 0 },
+    verdict: 'BLOCK'
+  };
+  const waivers = [{ id: 'occluded-control', selector: 'a.buried', why: 'deliberate for test' }];
+  const { findings, allowed, adjustedCounts, adjustedVerdict } = filterWaivedFindings(mockResult, waivers);
+  assert.equal(allowed.length, 1, 'finding should be allowed');
+  assert.equal(allowed[0].allowedReason, 'deliberate for test');
+  assert.equal(findings.length, 0, 'no findings should remain');
+  assert.equal(adjustedCounts.S0, 0, 'S0 count should be 0 after waiver');
+  assert.equal(adjustedVerdict, 'PASS', 'verdict should be PASS after waiver');
+});
+
+test('waiver: same rule on another element without waiver still fails', async () => {
+  const mockResult = {
+    url: 'http://test/',
+    viewports: {
+      mobile: { waiveMap: { 'a.buried': [0] } }
+    },
+    findings: [
+      { id: 'occluded-control', guide: 'SP-04', severity: 'S0', viewport: 'mobile', desc: 'test', evidence: [{ sel: 'a.buried' }], fix: '' },
+      { id: 'occluded-control', guide: 'SP-04', severity: 'S0', viewport: 'mobile', desc: 'test', evidence: [{ sel: 'button.other' }], fix: '' }
+    ],
+    counts: { S0: 2, S1: 0, S2: 0, S3: 0 },
+    verdict: 'BLOCK'
+  };
+  const waivers = [{ id: 'occluded-control', selector: 'a.buried', why: 'deliberate for test' }];
+  const { findings, allowed, adjustedCounts } = filterWaivedFindings(mockResult, waivers);
+  assert.equal(allowed.length, 1, 'one finding should be allowed');
+  assert.equal(findings.length, 1, 'one finding should remain');
+  assert.equal(findings[0].evidence[0].sel, 'button.other', 'the non-waived element should remain');
+  assert.equal(adjustedCounts.S0, 1, 'S0 count should be 1 after partial waiver');
+});
+
+test('waiver: a waiver with no reason is refused by the parser', async () => {
+  const { parseStyle } = await import('../lib/style.mjs');
+  const styleText = '## Allow\n- rule occluded-control @ a.buried:\n'; // no reason after colon
+  const parsed = parseStyle(styleText, 'test.md');
+  // The parser should warn and not honour the waiver
+  assert.ok(parsed.warnings.some(w => w.includes('needs a rule id, a selector and a reason')));
+  assert.equal(parsed.rules.filter(r => r.selector).length, 0, 'waiver without reason should not be honoured');
+});
+
+test('waiver: mixed waived and unwaived evidence in one viewport still fails and keeps unwaived items', async () => {
+  const mockResult = {
+    url: 'http://test/',
+    viewports: {
+      mobile: {
+        waiveMap: { 'h1>span': [0] },
+        thaiIssues: [
+          { sel: 'h1>span', ratio: 1.2 },
+          { sel: 'h1>span', ratio: 1.2 },
+          { sel: 'h1>span', ratio: 1.2 },
+          { sel: 'h1>span', ratio: 1.2 },
+          { sel: 'h1>span', ratio: 1.2 },
+          { sel: 'p.bad-thai', ratio: 1.2 },
+        ],
+      },
+    },
+    findings: [
+      {
+        id: 'thai-typography', guide: 'TH-02', severity: 'S1', viewport: 'mobile', desc: 'test',
+        evidence: Array(5).fill({ sel: 'h1>span', ratio: 1.2 }), fix: '',
+      },
+    ],
+    counts: { S0: 0, S1: 1, S2: 0 },
+    verdict: 'REVISE',
+  };
+  const waivers = [{ id: 'thai-typography', selector: 'h1>span', why: 'display leading' }];
+  const { findings, allowed, adjustedCounts, adjustedVerdict } = filterWaivedFindings(mockResult, waivers);
+  assert.equal(adjustedCounts.S1, 1, 'unwaived 6th element must keep S1 failing');
+  assert.equal(adjustedVerdict, 'REVISE');
+  assert.equal(findings.length, 1);
+  assert.equal(findings[0].evidence[0].sel, 'p.bad-thai', 'must surface the unwaived element past index 4');
+  assert.equal(allowed.length, 1, 'waived elements are still recorded in allowed for transparency');
+  assert.equal(allowed[0].allowedReason, 'display leading');
+});
+
+test('waiver: allowedReason matches the selector waiver that matched, not the first waiver with same id', async () => {
+  const mockResult = {
+    url: 'http://test/',
+    viewports: {
+      mobile: {
+        waiveMap: { 'p.su-th': [1] },
+      },
+    },
+    findings: [
+      { id: 'thai-typography', guide: 'TH-02', severity: 'S1', viewport: 'mobile', desc: 'test', evidence: [{ sel: 'p.su-th' }], fix: '' },
+    ],
+    counts: { S0: 0, S1: 1, S2: 0 },
+    verdict: 'REVISE',
+  };
+  const waivers = [
+    { id: 'thai-typography', selector: 'h1>span', why: 'reason one' },
+    { id: 'thai-typography', selector: 'p.su-th', why: 'reason two' },
+  ];
+  const { findings, allowed } = filterWaivedFindings(mockResult, waivers);
+  assert.equal(findings.length, 0);
+  assert.equal(allowed[0].allowedReason, 'reason two');
+});
