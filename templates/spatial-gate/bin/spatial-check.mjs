@@ -431,7 +431,7 @@ function isFresh(d, navStart, token) {
 function rendered(d, cb) {
   var start = Date.now();
   (function step() {
-    var main = d.querySelector('main#content') || d.querySelector('main');
+    var main = d.querySelector('main#content') || d.querySelector('main') || d.body;
     var title = main && main.querySelector('h1');
     var ready = !main || main.getAttribute('data-study-ready') !== 'false';
     var fonts = true;
@@ -628,9 +628,15 @@ function run() {
         // The results of a finished route are sent on, so that a browser
         // killed half way through leaves behind the work it had already
         // done. A sweep that has to be thrown away is a sweep nobody runs.
-        post({ chunk: results.slice(routeStart), routes: i, done: i >= ROUTES.length });
+        // A browser that has already measured several routes gets slower on
+        // the next one: the same desk that takes half a minute in a fresh
+        // browser is still working minutes later. Hand back a fresh browser
+        // every few routes. The measurements already posted are kept.
+        var recycle = i < ROUTES.length && __PER__ > 0 && i % __PER__ === 0;
+        post({ chunk: results.slice(routeStart), routes: i, done: i >= ROUTES.length, recycle: recycle });
         routeStart = results.length;
         progress(i, ROUTES.length, route);
+        if (recycle) return;
       }
       step();
     });
@@ -646,6 +652,7 @@ function harnessHtml(widths, routes, skip) {
   return HARNESS.replace("__WIDTHS__", JSON.stringify(widths))
     .replace("__ROUTES__", JSON.stringify(routes))
     .replace("__SKIP__", String(skip || 0))
+    .replace(/__PER__/g, String(ROUTES_PER_BROWSER))
     .replace("__PROBE__", JSON.stringify(PROBE_SRC));
 }
 
@@ -661,6 +668,11 @@ let port = 0;
 // dump cannot do. So the harness POSTS its measurements to the server that
 // served it, and the gate waits for that.
 let resultsResolve = null;
+let resultsSettled = false;
+// The browser currently measuring. A planned restart kills it after the
+// route it just finished has been recorded.
+let browser = null;
+let recycleRequested = false;
 // The measurements of the routes that are already done, carried from one
 // attempt to the next.
 let collected = [];
@@ -671,8 +683,16 @@ let collected = [];
 const upstreamStatus = new Map();
 let completedRoutes = 0;
 function newResultsPromise() {
+  resultsSettled = false;
   return new Promise((resolve) => {
-    resultsResolve = resolve;
+    resultsResolve = (value) => {
+      // The harness posts the finished chunk and then, once more, the whole
+      // session. The second post is only this browser's routes. Resolving
+      // again would throw away the routes a previous browser already kept.
+      if (resultsSettled) return;
+      resultsSettled = true;
+      resolve(value);
+    };
   });
 }
 function takeResults(req, res) {
@@ -684,7 +704,7 @@ function takeResults(req, res) {
     let payload = null;
     try {
       payload = JSON.parse(Buffer.concat(chunks).toString("utf8"));
-    } catch {
+    } catch (e) {
       payload = { error: "the harness posted something that is not JSON" };
     }
     if (payload && payload.progress) {
@@ -698,6 +718,10 @@ function takeResults(req, res) {
       if (typeof payload.routes === "number") completedRoutes = payload.routes;
       collected.push(...payload.chunk);
       if (payload.done && resultsResolve) resultsResolve({ measurements: collected });
+      else if (payload.recycle && browser) {
+        recycleRequested = true;
+        browser.kill("SIGKILL");
+      }
       return;
     }
     if (resultsResolve) resultsResolve(payload);
@@ -1164,6 +1188,11 @@ let chromeError = null;
 // more than the worst recorded run, and each attempt is bounded by the
 // watchdog above.
 const MAX_ATTEMPTS = 12;
+// Four routes to a browser. Past that the same desk that takes half a
+// minute in a fresh browser is still on its first widths minutes later,
+// and the job that runs this gate is killed while the sweep is mid-page.
+// The measurements already posted stay, and the next browser continues.
+const ROUTES_PER_BROWSER = 4;
 for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
   // Pick up where the last attempt stopped.
   if (attempt > 1) console.error(`  · resuming after ${completedRoutes} route(s)`);
@@ -1171,6 +1200,7 @@ for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
   // profile behind, and the next attempt would fail for the wrong reason.
   const attemptProf = attempt === 1 ? prof : `${prof}-${attempt}`;
   const waiting = newResultsPromise();
+  recycleRequested = false;
   const child = spawn(
     CHROME,
     [
@@ -1182,11 +1212,20 @@ for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
       "--no-first-run",
       "--no-default-browser-check",
       "--disable-extensions",
+      // Wind, Water, Fire and Glare keep a requestAnimationFrame running
+      // unless the reader has asked for reduced motion. That loop occupies
+      // the main thread, the settle clock never sees a quiet beat, and every
+      // width waits out its deadline — a desk then takes minutes instead of
+      // a second, and the sweep cannot finish inside the CI job. Those desks
+      // already draw one still frame when reduced motion is requested. Ask
+      // for the page that reader gets.
+      "--force-prefers-reduced-motion",
       `--user-data-dir=${attemptProf}`,
       `http://127.0.0.1:${port}/__spatial-harness`,
     ],
     { stdio: ["ignore", "pipe", "pipe"] },
   );
+  browser = child;
   let out = "";
   let err = "";
   child.stdout.on("data", (d) => {
@@ -1209,7 +1248,9 @@ for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
   // never coming. So the browser's exit is a result, and it is a fast one.
   const timeout = Symbol("timeout");
   const died = Symbol("died");
-  const gone = new Promise((r) => child.on("close", () => r(died)));
+  // Crash reporters can inherit Chrome's output pipes and keep the close
+  // event pending after the browser itself has exited.
+  const gone = new Promise((r) => child.once("exit", () => r(died)));
   // The watchdog is a TIMER, and a live timer holds the event loop open. The
   // browser usually wins the race, and the losing timer then kept the process
   // alive for 45 minutes after the verdict had been printed: a PASSING run
@@ -1226,15 +1267,28 @@ for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     }),
   ]);
   if (watchdog) clearTimeout(watchdog);
+  const plannedRecycle = recycleRequested;
+  browser = null;
   try {
     child.kill("SIGKILL");
   } catch {
     /* already gone */
   }
+  child.stdout.destroy();
+  child.stderr.destroy();
   if (got !== timeout && got !== died) {
     payload = got;
     chromeError = null;
     break;
+  }
+  if (plannedRecycle) {
+    console.error(`  · fresh browser after ${completedRoutes} route(s)`);
+    try {
+      rmSync(attemptProf, { recursive: true, force: true });
+    } catch {
+      /* best effort */
+    }
+    continue;
   }
   chromeError =
     got === died
@@ -1964,7 +2018,7 @@ if (UPDATE) {  // A reason for a decision that is no longer there is not recorde
         `  "the section break before the guide" is a reason; "the grid put it there" is\n` +
         `  not — in the "reasons" block of the baseline, and run the gate again.\n`,
     );
-    for (const v of needReason.values()) {
+    for (const [k, v] of needReason) {
       console.error(`  ✗ ${v.kind} ${v.sel} — ${v.detail}  (first seen at ${v.at})`);
     }
     process.exit(1);
@@ -2032,6 +2086,7 @@ if (REPORT) {
   }
   console.log(`\n${decisions.size} distinct decision(s) measured:`);
   for (const [k, d] of decisions) {
+    const why = reasons[k];
     const mark = hasReasonKey(k) ? "✓" : "?";
     console.log(
       `  ${mark} ${d.kind.padEnd(10)} ${d.sel.padEnd(44)} seen ${String(d.seen).padStart(3)}x  ${d.detail.slice(0, 70)}`,

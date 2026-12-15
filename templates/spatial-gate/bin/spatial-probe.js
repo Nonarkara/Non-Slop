@@ -503,9 +503,17 @@
       if (!qcs.containerType || qcs.containerType === "normal") continue;
       var qcr = qc.getBoundingClientRect();
       if (!qcr.width) continue;
+      // A container query's length is evaluated against the container's
+      // CONTENT box, not its border box. Recording the border box overstates
+      // the size the query sees by the padding and border (30px on a dock
+      // with 14px padding and a 2px rule), so a cliff can look landed when
+      // the layout switch was never actually measured.
+      var contentW = qcr.width
+        - (parseFloat(qcs.paddingLeft) || 0) - (parseFloat(qcs.paddingRight) || 0)
+        - (parseFloat(qcs.borderLeftWidth) || 0) - (parseFloat(qcs.borderRightWidth) || 0);
       containers.push({
         sel: sel(qc),
-        w: Math.round(qcr.width * 100) / 100,
+        w: Math.round(contentW * 100) / 100,
         name: qcs.containerName || "",
       });
     }
@@ -650,7 +658,7 @@
           var onTop = null;
           try {
             onTop = d.elementFromPoint(px, py);
-          } catch {
+          } catch (e) {
             onTop = null;
           }
           if (!onTop) continue;
