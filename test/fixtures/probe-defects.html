@@ -28,6 +28,11 @@
   /* TH-05 planted: a named face that is never loaded, with no generic to
      authorise the browser's choice. The declared stack != the rendered face. */
   .thai-nofont { font-family: "NoSuchThaiFace"; font-size: 18px; line-height: 1.8; }
+  /* TH-05 planted: Latin faces with a generic at the end. The generic authorises
+     substitution for the faces named; it does not make a Latin stack a Thai one,
+     so the browser improvises a Thai face. fontFallbacks calls that authorised and
+     stays silent — noThaiFace is the branch that has to catch it. */
+  .thai-latinstack { font-family: "JetBrains Mono", "Courier New", monospace; font-size: 18px; line-height: 1.8; }
 
   /* FM-01 planted: a focusable field under 16px, so iOS zooms on focus. */
   .tiny-field { font-size: 12px; padding: 8px; }
@@ -56,6 +61,7 @@
   <p class="thai-body" lang="th">สถานีตรวจวัดระดับน้ำลุ่มน้ำเจ้าพระยาตอนล่าง</p>
   <p class="thai-tracked" lang="th">บริเวณปากคลองประปา</p>
   <p class="thai-nofont" lang="th">ไม่ต้องฝืนก็ไปต่อได้</p>
+  <p class="thai-latinstack" lang="th">คิดก่อน แล้วค่อยเปิด</p>
 
   <input class="tiny-field" type="text" aria-label="a field that will zoom the page">
 

@@ -75,6 +75,17 @@ test('probe: every rule fires on the planted fixture, and nothing fires on the c
 
     assert.equal(defects.verdict, 'BLOCK', 'planted S0 defects must block');
     assert.equal(clean.verdict, 'PASS', 'a clean page must pass');
+
+    // End to end through CDP, not only through the pure function: the collector
+    // must set the flag from the measured stack. Finding evidence is sliced to
+    // five rows, so read the measured rows rather than the finding — and if the
+    // font measurement never ran, this fails rather than passing on no data.
+    const rows = Object.values(defects.viewports || {}).flatMap(v => v.renderedFonts || []);
+    assert.ok(rows.length > 0, 'the rendered-font measurement must have produced rows');
+    assert.ok(rows.some(r => r.noThaiFace === true), 'a Thai node on a Latin-only stack must be flagged end to end');
+    const cleanRows = Object.values(clean.viewports || {}).flatMap(v => v.renderedFonts || []);
+    assert.ok(cleanRows.length > 0, 'the clean page must have been measured too');
+    assert.ok(!cleanRows.some(r => r.noThaiFace === true), 'the clean page delegates its Thai stack and must stay unflagged');
   } finally { server.close(); }
 });
 
@@ -152,6 +163,63 @@ test('thai-face-fallback is quiet when the font measurement could not run', asyn
   const { evaluateProbe } = await import('../lib/probe.mjs');
   assert.ok(!evaluateProbe({ renderedFonts: null }).some(f => f.id === 'thai-face-fallback'));
   assert.ok(!evaluateProbe({}).some(f => f.id === 'thai-face-fallback'));
+});
+
+// ── a stack that names no Thai face (TH-05, the generic-keyword hole) ───────
+// A generic keyword authorises the browser to substitute for the faces the stack
+// names. It does not make a Latin-only stack a Thai stack. fontFallbacks reports
+// nothing for that shape, so this branch is what has to catch it — and these
+// tests fail if the branch is removed.
+
+test('thaiFaceOmission: naming faces, none of which can render Thai, is the finding', async () => {
+  const { thaiFaceOmission } = await import('../lib/probe.mjs');
+  // The live defect: a label on the Latin mono chain. It ends in `monospace`, so
+  // fontFallbacks called the substitution authorised and stayed silent.
+  assert.equal(thaiFaceOmission('"JetBrains Mono", "IBM Plex Mono", monospace'), true);
+  assert.equal(thaiFaceOmission('Georgia, serif'), true);
+  assert.equal(thaiFaceOmission('"NoSuchThaiFace"'), true);
+});
+
+test('thaiFaceOmission: delegating the choice wholesale is not a finding', async () => {
+  const { thaiFaceOmission } = await import('../lib/probe.mjs');
+  // The author named nothing, so whatever the browser resolves is the declared
+  // intent. This is the clean fixture's Thai stack and it must stay clean.
+  assert.equal(thaiFaceOmission('sans-serif'), false);
+  assert.equal(thaiFaceOmission('monospace'), false);
+  assert.equal(thaiFaceOmission('inherit'), false);
+  assert.equal(thaiFaceOmission(''), false);
+  assert.equal(thaiFaceOmission(undefined), false);
+});
+
+test('thaiFaceOmission: a stack that names any Thai-capable face is covered', async () => {
+  const { thaiFaceOmission } = await import('../lib/probe.mjs');
+  assert.equal(thaiFaceOmission('"IBM Plex Sans Thai", sans-serif'), false);
+  assert.equal(thaiFaceOmission('"Prompt"'), false);
+  assert.equal(thaiFaceOmission('"JetBrains Mono", "IBM Plex Sans Thai", monospace'), false);
+  assert.equal(thaiFaceOmission('  "THONBURI"  , serif'), false, 'quoting and case must not decide it');
+});
+
+test('thai-face-fallback fires on a Latin-only stack, which fontFallbacks calls authorised', async () => {
+  const { evaluateProbe, fontFallbacks } = await import('../lib/probe.mjs');
+  const declared = '"JetBrains Mono", "IBM Plex Mono", monospace';
+  // The hole, stated as a test: the existing signals are silent here.
+  assert.deepEqual(fontFallbacks(declared, ['Ayuthaya']), { fallbacks: [], declaredMissing: [] });
+  // The new signal is not.
+  const row = { sel: 'summary', text: 'คิดก่อน แล้วค่อยเปิด', declared, rendered: ['Ayuthaya'], fallbacks: [], declaredMissing: [], noThaiFace: true };
+  const fired = evaluateProbe({ renderedFonts: [row] });
+  assert.ok(fired.some(f => f.id === 'thai-face-fallback'), 'a stack with no Thai face must be caught');
+  // And the same row without the flag stays quiet, so the branch is load-bearing.
+  const without = evaluateProbe({ renderedFonts: [{ ...row, noThaiFace: false }] });
+  assert.ok(!without.some(f => f.id === 'thai-face-fallback'), 'the flag is what fires, not the row');
+});
+
+test('thai-face-fallback stays quiet on a generic-only stack and on an unmeasured row', async () => {
+  const { evaluateProbe } = await import('../lib/probe.mjs');
+  const delegated = { sel: 'p.th', text: 'ไม่ต้องฝืน', declared: 'sans-serif', rendered: ['Thonburi'], fallbacks: [], declaredMissing: [], noThaiFace: false };
+  assert.ok(!evaluateProbe({ renderedFonts: [delegated] }).some(f => f.id === 'thai-face-fallback'));
+  // No observed face means nothing was measured; that must never read as a finding.
+  const unmeasured = { ...delegated, rendered: [], noThaiFace: true };
+  assert.ok(!evaluateProbe({ renderedFonts: [unmeasured] }).some(f => f.id === 'thai-face-fallback'));
 });
 
 // ── element waivers (STYLE.md `rule <id> @ <selector>: reason`) ─────────────
