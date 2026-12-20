@@ -83,6 +83,13 @@ test('probe: every rule fires on the planted fixture, and nothing fires on the c
     const rows = Object.values(defects.viewports || {}).flatMap(v => v.renderedFonts || []);
     assert.ok(rows.length > 0, 'the rendered-font measurement must have produced rows');
     assert.ok(rows.some(r => r.noThaiFace === true), 'a Thai node on a Latin-only stack must be flagged end to end');
+    // The planted Latin-only node sits behind 50 clean Thai nodes, past the
+    // 40-node document-order cap. Sampling by stack must still reach it; a
+    // sampler that walks in document order and stops at 40 cannot.
+    assert.ok(
+      rows.some(r => r.noThaiFace === true && String(r.text || '').includes('คิดก่อน')),
+      'the Latin-only stack planted past the first 40 Thai nodes must still be measured',
+    );
     const cleanRows = Object.values(clean.viewports || {}).flatMap(v => v.renderedFonts || []);
     assert.ok(cleanRows.length > 0, 'the clean page must have been measured too');
     assert.ok(!cleanRows.some(r => r.noThaiFace === true), 'the clean page delegates its Thai stack and must stay unflagged');
