@@ -90,6 +90,13 @@ test('probe: every rule fires on the planted fixture, and nothing fires on the c
       rows.some(r => r.noThaiFace === true && String(r.text || '').includes('คิดก่อน')),
       'the Latin-only stack planted past the first 40 Thai nodes must still be measured',
     );
+    // The same fault inside a <summary>, an element no fixed candidate list
+    // names. A collector built on such a list never measures its text at all,
+    // so the declared stack read there would be an ancestor's.
+    assert.ok(
+      rows.some(r => r.noThaiFace === true && String(r.text || '').includes('เปิดดูบันทึก')),
+      'Thai text inside a <summary> must be measured, not skipped',
+    );
     const cleanRows = Object.values(clean.viewports || {}).flatMap(v => v.renderedFonts || []);
     assert.ok(cleanRows.length > 0, 'the clean page must have been measured too');
     assert.ok(!cleanRows.some(r => r.noThaiFace === true), 'the clean page delegates its Thai stack and must stay unflagged');
