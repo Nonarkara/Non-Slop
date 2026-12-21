@@ -34,11 +34,15 @@ Take the visual decisions from what the product is made of: its materials, docum
 
 Then **review the plan against the defaults.** For each decision ask: would I have made this for any similar page? If yes, it's a default; change it and say why. Watch for the second-order defaults too: cream + terracotta, near-black + acid green, broadsheet hairlines, tracked all-caps eyebrows, "01 / 02 / 03" on things that aren't a sequence. Any of them is fine *if the subject or STYLE.md asks for it*.
 
+A reference image is allowed when the owner supplied it, or it is openly licensed and credited. Write one line: what you take (a crop, a proportion, a material) and what you leave (the file, the type, the brand). Do not trace it. Do not deal a theme or a palette from a catalog: that is a default with a longer menu. The check is MSH §3 E1. Tools that are optional, and the ones that are refused, are in [docs/external-tools.md](../../docs/external-tools.md).
+
 ## Step 4. Tokens before components
 
 Semantic colours (`--ink`, `--ground`, `--accent`, `--danger`, data domains), spacing scale (4/8-based), type scale (≤8 sizes, a stated ratio), one radius system (one radius, or none), shadow policy (≤3 per screen, only for things that float), states for every control (hover, focus-visible, active, disabled, loading, empty, error), breakpoints (start narrow: 320, 390, 1024, 1440), motion (≤250 ms, transform/opacity, `prefers-reduced-motion`). Contrast is checked on every real background (WCAG AA: 4.5:1 text, 3:1 large text and UI). If the colour work uses Palette, keep its roles and unequal proportions and check colour-vision deficiency in its preview.
 
 **Every region needs a job.** Space must support reading, grouping, comparison, orientation, interaction, or deliberate emphasis — otherwise it is spatial hallucination and it goes. This is decided here, at the direction stage, not discovered later by the reviewer: a chart gets the space to read, a label gets the width of its label, a bar fits what it holds. Empty space may push the eye; filling it is not the repair. `skills/spatial-hallucination/`.
+
+Text has to survive a real wrap, including a Thai label at about one and a half times the English. A value that is cut off needs a way to read the whole of it that is not hover-only. Inputs, textareas and selects are at least 16px. Numbers that change use tabular figures. Motion, when it exists, changes transform and opacity; it does not set `transition: all` and it does not move width, height, top or left. The rest of that list is MSH §3 E.
 
 **Glance and the break.** Name the heaviest visual and the exit where the headline sits. The display title is unapologetically larger than body; 16px to 20px is not a hierarchy. Colour for the view is a quiet ground and at most two saturated accents, each with a job (a data colour spends an accent). Motion, when the brief includes it: steep easing, skeleton then content, a hard cut. `prefers-reduced-motion` stays mandatory. A rotated or overlapping layout names its grid (column, modular, axial or radial) and keeps biggest header, biggest visual, biggest text obvious.
 
