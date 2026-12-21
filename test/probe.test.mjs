@@ -103,6 +103,52 @@ test('probe: every rule fires on the planted fixture, and nothing fires on the c
   } finally { server.close(); }
 });
 
+test('thai-typography measures the used line box when line-height is normal', async (t) => {
+  if (!chromiumAvailable) return t.skip('playwright not installed');
+  const { server, origin } = await serve();
+  const { chromium } = await import('playwright');
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    await page.goto(`${origin}/probe-defects.html`);
+    // The truth, measured the same way a careful author would: one hidden
+    // single-line span in the same font, no line-height set.
+    const truth = await page.evaluate(() => {
+      const el = document.querySelector('.thai-normal');
+      const cs = getComputedStyle(el);
+      const probe = document.createElement('span');
+      probe.textContent = '\u0E01';
+      probe.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap;line-height:normal;padding:0;border:0;margin:0;';
+      probe.style.fontFamily = cs.fontFamily;
+      probe.style.fontSize = cs.fontSize;
+      probe.style.fontWeight = cs.fontWeight;
+      probe.style.fontStyle = cs.fontStyle;
+      document.body.appendChild(probe);
+      const h = probe.getBoundingClientRect().height;
+      probe.remove();
+      const fs = parseFloat(cs.fontSize);
+      return { lhRaw: cs.lineHeight, ratio: h / fs };
+    });
+    assert.equal(truth.lhRaw, 'normal', 'the control must have no numeric line-height');
+
+    const res = await probeUrl(`${origin}/probe-defects.html`, { settleMs: 400, out: null });
+    const rows = Object.values(res.viewports || {}).flatMap(v => v.thaiIssues || []);
+    const hit = rows.find(r => String(r.sample || '').includes('บรรทัดปกติ'));
+
+    if (truth.ratio >= 1.5) {
+      assert.ok(!hit, `a normal leading that measures ${truth.ratio.toFixed(2)} must not be flagged`);
+    } else {
+      assert.ok(hit, `a normal leading that measures ${truth.ratio.toFixed(2)} must still be flagged`);
+    }
+    // Whichever way it went, the number reported must be the measured one. The
+    // old rule scored every `normal` element at exactly 1.2.
+    if (hit) {
+      assert.ok(Math.abs(hit.ratio - truth.ratio) < 0.06,
+        `the reported ratio must be measured, not assumed (reported ${hit.ratio}, measured ${truth.ratio.toFixed(2)})`);
+    }
+  } finally { await browser.close(); server.close(); }
+});
+
 test('probe: a dropped connection is recorded as a failure, never as a 404', async (t) => {
   if (!chromiumAvailable) return t.skip('playwright not installed');
   const { server, origin } = await serve();

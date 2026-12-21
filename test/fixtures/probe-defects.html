@@ -39,6 +39,9 @@
   /* TH-05 planted inside <summary>: an element a fixed candidate list does not
      name, so a collector built on such a list never measures its text. */
   .thai-summary { font-family: "JetBrains Mono", "Courier New", monospace; font-size: 18px; line-height: 1.8; }
+  /* TH-02 control: no numeric line-height at all. Whether this is a finding
+     depends on the leading the font actually uses, which must be measured. */
+  .thai-normal { font-family: "IBM Plex Sans Thai", "Noto Sans Thai", sans-serif; font-size: 18px; line-height: normal; letter-spacing: 0; font-style: normal; }
 
   /* FM-01 planted: a focusable field under 16px, so iOS zooms on focus. */
   .tiny-field { font-size: 12px; padding: 8px; }
@@ -121,6 +124,7 @@
   <p class="thai-filler" lang="th">สถานีตรวจวัดระดับน้ำลุ่มน้ำเจ้าพระยาตอนล่าง</p>
   <p class="thai-latinstack" lang="th">คิดก่อน แล้วค่อยเปิด</p>
   <details class="pause"><summary class="thai-summary">เปิดดูบันทึก</summary><p class="rb-p" lang="th">เนื้อหาในบันทึก</p></details>
+  <p class="thai-normal" lang="th">บรรทัดปกติของภาษาไทย</p>
 
   <input class="tiny-field" type="text" aria-label="a field that will zoom the page">
 
