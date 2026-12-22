@@ -148,9 +148,10 @@ async function main() {
             console.log(`  ALLOWED ${f.guide.padEnd(6)} ${f.id} @${f.viewport} — ${f.allowedReason}`);
           }
         }
-        if (!filteredFindings.length && !allowed.length) console.log("  clean");
+        for (const u of r.unmeasured) console.log(`  NOT MEASURED ${u}`);
+        if (!filteredFindings.length && !allowed.length && !r.unmeasured.length) console.log("  clean");
       }
-      if (adjustedVerdict === "BLOCK") worst = 2; else if (adjustedVerdict === "REVISE" && worst < 2) worst = 2;
+      if (adjustedVerdict !== "PASS") worst = 2;
     }
     return worst;
   }

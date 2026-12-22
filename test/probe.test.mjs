@@ -397,3 +397,61 @@ test('waiver: allowedReason matches the selector waiver that matched, not the fi
   assert.equal(findings.length, 0);
   assert.equal(allowed[0].allowedReason, 'reason two');
 });
+
+test('waiver: a rendered-font row is waived by its own match, past the fifth row', async () => {
+  const row = (sel, waived) => ({ sel, waived, rendered: ['Ayuthaya'], fallbacks: ['ayuthaya'], declaredMissing: [], noThaiFace: false });
+  const rows = [...Array(5).fill(row('span.a', [0])), row('span.a', [])];
+  const mock = (renderedFonts) => ({
+    viewports: { mobile: { waiveMap: {}, renderedFonts } },
+    findings: [{ id: 'thai-face-fallback', guide: 'TH-05', severity: 'S1', viewport: 'mobile', evidence: renderedFonts.slice(0, 5) }],
+  });
+  const waivers = [{ id: 'th-05', selector: '.a', why: 'on purpose' }];
+  assert.equal(filterWaivedFindings(mock(rows), waivers).adjustedVerdict, 'REVISE', 'the sixth, unwaived row must keep failing');
+  const all = filterWaivedFindings(mock(rows.slice(0, 5)), waivers);
+  assert.equal(all.adjustedVerdict, 'PASS');
+  assert.equal(all.allowed[0].allowedReason, 'on purpose');
+  assert.equal(filterWaivedFindings(mock(rows.slice(0, 5)), [{ ...waivers[0], id: 'th-02' }]).adjustedVerdict, 'REVISE', 'a waiver for another rule does not apply');
+});
+
+test('a viewport that never loaded is INCOMPLETE, never PASS', async (t) => {
+  assert.equal(filterWaivedFindings({ findings: [], viewports: {}, unmeasured: ['desktop'] }).adjustedVerdict, 'INCOMPLETE');
+  if (!chromiumAvailable) return t.skip('playwright not installed');
+  const r = await probeUrl('http://127.0.0.1:1/', { settleMs: 10 });
+  assert.equal(r.verdict, 'INCOMPLETE');
+  assert.equal(r.unmeasured.length, 5);
+});
+
+test('blockExternal stops every other origin, and leaves the page its own', async (t) => {
+  if (!chromiumAvailable) return t.skip('playwright not installed');
+  const hits = { own: 0, other: 0 };
+  const other = createServer((q, r) => { hits.other++; r.end(); });
+  await new Promise((d) => other.listen(0, '127.0.0.1', d));
+  const own = createServer((q, r) => {
+    if (q.url === '/own.js') { hits.own++; return r.end(); }
+    r.setHeader('Content-Type', 'text/html');
+    r.end(`<!doctype html><meta name="viewport" content="width=device-width"><script src="/own.js"></script><script src="http://127.0.0.1:${other.address().port}/x.js"></script><p>ok`);
+  });
+  await new Promise((d) => own.listen(0, '127.0.0.1', d));
+  try { await probeUrl(`http://127.0.0.1:${own.address().port}/`, { settleMs: 10, blockExternal: true }); }
+  finally { own.close(); other.close(); }
+  assert.equal(hits.own, 5);
+  assert.equal(hits.other, 0);
+});
+
+test('waiver: two waivers of one rule cover two elements that share a selector string', async (t) => {
+  if (!chromiumAvailable) return t.skip('playwright not installed');
+  const html = `<!doctype html><meta name="viewport" content="width=device-width"><style>@media (prefers-reduced-motion:reduce){*{animation:none}}</style>
+    <div class="a"><span><span style="font:16px/1.2 sans-serif">น้ำไหล</span></span></div><div class="b"><span><span style="font:16px/1.2 sans-serif">น้ำนิ่ง</span></span></div>`;
+  const server = createServer((q, r) => { r.setHeader('Content-Type', 'text/html; charset=utf-8'); r.end(html); });
+  await new Promise((d) => server.listen(0, '127.0.0.1', d));
+  const url = `http://127.0.0.1:${server.address().port}/`;
+  const run = async (waive) => filterWaivedFindings(await probeUrl(url, { settleMs: 10, waive }), waive);
+  const [a, b] = [{ id: 'thai-typography', selector: '.a span', why: 'one' }, { id: 'thai-typography', selector: '.b span', why: 'two' }];
+  try {
+    const both = await run([a, b]);
+    assert.equal(both.adjustedCounts.S1, 0, JSON.stringify(both.findings));
+    assert.equal(both.allowed[0].allowedReason, 'one; two');
+    assert.ok((await run([a])).adjustedCounts.S1 > 0, 'one waiver must not cover the other element');
+    assert.ok((await run([a, { ...b, id: 'box-unfit' }])).adjustedCounts.S1 > 0, 'a waiver of another rule must not count');
+  } finally { server.close(); }
+});
